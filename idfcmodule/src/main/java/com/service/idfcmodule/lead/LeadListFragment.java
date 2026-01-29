@@ -1,15 +1,15 @@
 package com.service.idfcmodule.lead;
 
 import static android.os.Looper.getMainLooper;
-import static com.service.idfcmodule.IdfcMainActivity.appVersion;
 import static com.service.idfcmodule.IdfcMainActivity.comType;
+import static com.service.idfcmodule.IdfcMainActivity.cra;
 import static com.service.idfcmodule.IdfcMainActivity.retailerId;
-import static com.service.idfcmodule.utils.CancelRequest.getRemarkList;
 
 import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.app.Dialog;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -26,11 +26,17 @@ import android.provider.Settings;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.util.Log;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ArrayAdapter;
+import android.widget.AutoCompleteTextView;
 import android.widget.Button;
 import android.widget.ImageView;
+import android.widget.ListView;
+import android.widget.RadioButton;
+import android.widget.RadioGroup;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -52,13 +58,16 @@ import com.google.android.gms.location.LocationServices;
 import com.google.android.gms.tasks.OnFailureListener;
 import com.google.android.gms.tasks.OnSuccessListener;
 import com.google.android.material.snackbar.Snackbar;
+import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import com.service.idfcmodule.R;
 import com.service.idfcmodule.adaptors.LeadListAdapter;
 import com.service.idfcmodule.databinding.FragmentLeadListBinding;
+import com.service.idfcmodule.models.BadRequestHandle;
 import com.service.idfcmodule.models.LeadModel;
 import com.service.idfcmodule.myinterface.LeadItemClicked;
 import com.service.idfcmodule.utils.AddressFetcherService;
+import com.service.idfcmodule.utils.CancelRequest;
 import com.service.idfcmodule.utils.ConverterUtils;
 import com.service.idfcmodule.utils.GPSTracker;
 import com.service.idfcmodule.utils.MyConstantKey;
@@ -72,6 +81,7 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.io.IOException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -92,7 +102,10 @@ public class LeadListFragment extends Fragment {
     Activity activity;
     ArrayList<LeadModel> leadList;
 
+    public static String source;
     public static String bankId;
+    public static String schedulerPermission;
+    public static String counterfeitPermission;
 
     // for location
     private Location currentLocation;
@@ -102,8 +115,15 @@ public class LeadListFragment extends Fragment {
     ///////////////
 
     String whichButtonClicked = "";
-    String strLeadId = "", strAmount = "", strCount = "", strQrverify = "", strStage = "";
+    String strLeadId = "", strAmount = "", strCount = "", strQrVerify = "", strStage = "", strReschedule, strIsCalling, strRequestType;
+    ArrayList<String> preferredTimeList;
+    String selectedPreferredTime = "";
 
+    //  reschedule lead
+    String selectedRemarks;
+    String selectedDate;
+
+    ////
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -114,6 +134,7 @@ public class LeadListFragment extends Fragment {
 
     }
 
+    @SuppressLint("SetTextI18n")
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
@@ -133,11 +154,20 @@ public class LeadListFragment extends Fragment {
 
         if (getArguments() != null) {
 
+            source = getArguments().getString(MyConstantKey.SOURCE, "");
             bankId = getArguments().getString(MyConstantKey.BANK_ID, "");
+            schedulerPermission = getArguments().getString(MyConstantKey.SCHEDULER, "");
+            counterfeitPermission = getArguments().getString(MyConstantKey.COUNTERFEIT, "");
 
         }
 
-        getLeadList("0");
+        if (NetworkUtils.getConnectivityStatusString(context).equalsIgnoreCase("Connected")) {
+            getLeadList("0");
+        } else {
+            binding.recyclerView.setVisibility(View.GONE);
+            binding.noDataFoundLy.setVisibility(View.VISIBLE);
+            MyErrorDialog.nonFinishErrorDialog(context, networkStatus);
+        }
 
         clickEvents();
 
@@ -145,10 +175,15 @@ public class LeadListFragment extends Fragment {
 
     }
 
+    @SuppressLint("SetTextI18n")
     private void clickEvents() {
 
         binding.leadTopLy.imgBack.setOnClickListener(v -> {
-            activity.onBackPressed();
+            // activity.onBackPressed();
+
+            Bundle bundle = new Bundle();
+            ReplaceFragmentUtils.replaceFragment(new BankListFragment(), bundle, (AppCompatActivity) activity);
+
         });
 
         binding.etSearch.addTextChangedListener(new TextWatcher() {
@@ -187,7 +222,13 @@ public class LeadListFragment extends Fragment {
 //                getLeadList("0");
 //            }
 
-            getLeadList("0");
+            if (NetworkUtils.getConnectivityStatusString(context).equalsIgnoreCase("Connected")) {
+                getLeadList("0");
+            } else {
+                binding.recyclerView.setVisibility(View.GONE);
+                binding.noDataFoundLy.setVisibility(View.VISIBLE);
+                MyErrorDialog.nonFinishErrorDialog(context, "No internet is available");
+            }
 
             binding.tvPending.setBackgroundResource(R.drawable.rounded_green);
             binding.tvPending.setTextColor(getResources().getColor(R.color.white));
@@ -207,7 +248,13 @@ public class LeadListFragment extends Fragment {
 //                getLeadList("1");
 //            }
 
-            getLeadList("1");
+            if (NetworkUtils.getConnectivityStatusString(context).equalsIgnoreCase("Connected")) {
+                getLeadList("1");
+            } else {
+                binding.recyclerView.setVisibility(View.GONE);
+                binding.noDataFoundLy.setVisibility(View.VISIBLE);
+                MyErrorDialog.nonFinishErrorDialog(context, "No internet is available");
+            }
 
             binding.tvPending.setBackgroundResource(R.drawable.rounded_border);
             binding.tvPending.setTextColor(getResources().getColor(R.color.grey_idfc));
@@ -215,17 +262,28 @@ public class LeadListFragment extends Fragment {
             binding.tvAllocated.setTextColor(getResources().getColor(R.color.white));
             binding.tvCompleted.setBackgroundResource(R.drawable.rounded_border);
             binding.tvCompleted.setTextColor(getResources().getColor(R.color.grey_idfc));
+
         });
 
         binding.tvCompleted.setOnClickListener(v -> {
-            getLeadList("2");
+
+            if (NetworkUtils.getConnectivityStatusString(context).equalsIgnoreCase("Connected")) {
+                getLeadList("2");
+            } else {
+                binding.recyclerView.setVisibility(View.GONE);
+                binding.noDataFoundLy.setVisibility(View.VISIBLE);
+                MyErrorDialog.nonFinishErrorDialog(context, "No internet is available");
+            }
+
             binding.tvPending.setBackgroundResource(R.drawable.rounded_border);
             binding.tvPending.setTextColor(getResources().getColor(R.color.grey_idfc));
             binding.tvAllocated.setBackgroundResource(R.drawable.rounded_border);
             binding.tvAllocated.setTextColor(getResources().getColor(R.color.grey_idfc));
             binding.tvCompleted.setBackgroundResource(R.drawable.rounded_green);
             binding.tvCompleted.setTextColor(getResources().getColor(R.color.white));
+
         });
+
     }
 
     private void filter(String text) {
@@ -290,7 +348,7 @@ public class LeadListFragment extends Fragment {
 
                                 String lat = "", longi = "";
 
-                                if (!latLongi.equalsIgnoreCase("")) {
+                                if (!(latLongi.equalsIgnoreCase("") || latLongi.equalsIgnoreCase("null"))) {
                                     String[] latLongArr = latLongi.split(",");
                                     lat = latLongArr[0];
                                     longi = latLongArr[1];
@@ -320,7 +378,7 @@ public class LeadListFragment extends Fragment {
                                     @SuppressLint("SimpleDateFormat") SimpleDateFormat inputFormat = new SimpleDateFormat("hh:mm:ss");
                                     Date dt = inputFormat.parse(timeFrom);
                                     Date dt2 = inputFormat.parse(timeTo);
-                                    @SuppressLint("SimpleDateFormat") SimpleDateFormat outputFormat = new SimpleDateFormat("hh:mm a");
+                                    @SuppressLint("SimpleDateFormat") SimpleDateFormat outputFormat = new SimpleDateFormat("hh:mm a", Locale.US);  // default is am pm use Locale.US for AM PM
                                     timeFrom = outputFormat.format(dt);
                                     timeTo = outputFormat.format(dt2);
                                 } catch (Exception ignored) {
@@ -333,7 +391,9 @@ public class LeadListFragment extends Fragment {
 
                                 String branchMobile = dataObject.optString("branch_mobile");
                                 String branch_name = dataObject.optString("branch_name");
+                                String branch_code = dataObject.optString("branch_code");
                                 String ifsc_code = dataObject.optString("ifsc_code");
+
                                 String delivery = dataObject.optString("delivery");
                                 String drop_address = dataObject.optString("drop_address");
                                 String distance = dataObject.optString("distance");
@@ -341,6 +401,18 @@ public class LeadListFragment extends Fragment {
 
                                 String qrVerify = dataObject.optString("qr_verify");
                                 String customerName = dataObject.optString("contact_person");
+
+                                JSONArray jsonArray = dataObject.optJSONArray("preferredTimeList");
+                                ArrayList<String> timeList = new ArrayList<>();
+                                for (int i2 = 0; i2 < jsonArray.length(); i2++) {
+                                    timeList.add(jsonArray.getString(i2));
+                                }
+
+                                String preferredTime = dataObject.optString("preferred_time");
+                                String reschedule = dataObject.optString("reschedule");
+                                String counterfeitAmount = dataObject.optString("counterfeit_amount");
+                                String isCalling = dataObject.optString("iscalling");
+                                String requestType = dataObject.optString("request_type");
 
                                 LeadModel leadModel = new LeadModel();
                                 leadModel.setLeadId(leadId);
@@ -362,6 +434,7 @@ public class LeadListFragment extends Fragment {
 
                                 leadModel.setBranchMobile(branchMobile);
                                 leadModel.setBranchName(branch_name);
+                                leadModel.setBranchCode(branch_code);
                                 leadModel.setDistance(distance);
                                 leadModel.setIfscCode(ifsc_code);
                                 leadModel.setDelivery(delivery);
@@ -376,6 +449,13 @@ public class LeadListFragment extends Fragment {
                                 leadModel.setQrVerify(qrVerify);
                                 leadModel.setCustomerName(customerName);
 
+                                leadModel.setPreferredTimeList(timeList);
+                                leadModel.setPreferredTime(preferredTime);
+                                leadModel.setReschedule(reschedule);
+                                leadModel.setCounterfeitAmount(counterfeitAmount);
+                                leadModel.setIsCalling(isCalling);
+                                leadModel.setRequestType(requestType);
+
                                 leadList.add(leadModel);
 
                             }
@@ -385,17 +465,16 @@ public class LeadListFragment extends Fragment {
                             } else {
                                 binding.recyclerView.setVisibility(View.GONE);
                                 binding.noDataFoundLy.setVisibility(View.VISIBLE);
-                                binding.tvNoDataFound.setText("No Lead Found");
                             }
 
                             pd.dismiss();
 
                         } else {
                             pd.dismiss();
+
                             MyErrorDialog.nonFinishErrorDialog(context, message);
                             binding.recyclerView.setVisibility(View.GONE);
                             binding.noDataFoundLy.setVisibility(View.VISIBLE);
-                            binding.tvNoDataFound.setText("No Lead Found");
 
                         }
 
@@ -404,14 +483,27 @@ public class LeadListFragment extends Fragment {
                         MyErrorDialog.somethingWentWrongDialog(activity);
                         binding.recyclerView.setVisibility(View.GONE);
                         binding.noDataFoundLy.setVisibility(View.VISIBLE);
-                        binding.tvNoDataFound.setText("No Lead Found");
                     }
                 } else {
+
+                    if (response.code() == 400 || response.code() == 500) {
+                        try {
+                            String errorBody = response.errorBody().string();
+                            BadRequestHandle errorResponse = new Gson().fromJson(errorBody, BadRequestHandle.class);
+                            MyErrorDialog.nonFinishErrorDialog(context, errorResponse.getMessage());
+
+                        } catch (Exception e) {
+                            MyErrorDialog.somethingWentWrongDialog(activity);
+                        }
+
+                    } else {
+                        MyErrorDialog.somethingWentWrongDialog(activity);
+                    }
+
                     pd.dismiss();
-                    MyErrorDialog.somethingWentWrongDialog(activity);
+
                     binding.recyclerView.setVisibility(View.GONE);
                     binding.noDataFoundLy.setVisibility(View.VISIBLE);
-                    binding.tvNoDataFound.setText("No Lead Found");
                 }
             }
 
@@ -422,7 +514,7 @@ public class LeadListFragment extends Fragment {
                 MyErrorDialog.somethingWentWrongDialog(activity);
                 binding.recyclerView.setVisibility(View.GONE);
                 binding.noDataFoundLy.setVisibility(View.VISIBLE);
-                binding.tvNoDataFound.setText("No Lead Found");
+
             }
         });
 
@@ -435,7 +527,7 @@ public class LeadListFragment extends Fragment {
 
         String geoCode = latitude + "," + longitude;
 
-        RetrofitClient.getInstance().getApi().allocatedLead(strLeadId, retailerId, geoCode).enqueue(new Callback<JsonObject>() {
+        RetrofitClient.getInstance().getApi().allocateLead(strLeadId, retailerId, selectedPreferredTime, geoCode, cra).enqueue(new Callback<JsonObject>() {
             @Override
             public void onResponse(@NonNull Call<JsonObject> call, @NonNull Response<JsonObject> response) {
                 if (response.isSuccessful()) {
@@ -458,8 +550,17 @@ public class LeadListFragment extends Fragment {
                             binding.tvCompleted.setTextColor(getResources().getColor(R.color.grey_idfc));
 
                             pd.dismiss();
+
                         } else {
-                            MyErrorDialog.nonFinishErrorDialog(context, message);
+
+                            if (message.equalsIgnoreCase("Lead is not Allocated yet.") || message.equalsIgnoreCase("Lead is already Allocated")
+                                    || message.equalsIgnoreCase("Lead is not allocated to you") || message.equalsIgnoreCase("Lead is already cancelled.")
+                                    || message.equalsIgnoreCase("Lead has been cancelled") || message.equalsIgnoreCase("Lead has been cancelled.")) {
+                                leadCancelErrorDialog(message);
+                            } else {
+                                MyErrorDialog.nonFinishErrorDialog(context, message);
+                            }
+
                             pd.dismiss();
                         }
 
@@ -468,8 +569,34 @@ public class LeadListFragment extends Fragment {
                         MyErrorDialog.somethingWentWrongDialog(activity);
                     }
                 } else {
+
+                    if (response.code() == 400 || response.code() == 500) {
+                        try {
+                            String errorBody = response.errorBody().string();
+                            BadRequestHandle errorResponse = new Gson().fromJson(errorBody, BadRequestHandle.class);
+                            MyErrorDialog.nonFinishErrorDialog(context, errorResponse.getMessage());
+
+                        } catch (IOException e) {
+                            MyErrorDialog.somethingWentWrongDialog(activity);
+                        }
+
+                    } else if (response.code() == 401) {
+                        try {
+
+                            String errorResponse = response.errorBody().string();
+                            JSONObject responseObject = new JSONObject(errorResponse);
+                            String message = responseObject.getString("message");
+                            leadCancelErrorDialog(message);
+
+                        } catch (Exception e) {
+                            MyErrorDialog.somethingWentWrongDialog(activity);
+                        }
+                    } else {
+                        MyErrorDialog.somethingWentWrongDialog(activity);
+                    }
+
                     pd.dismiss();
-                    MyErrorDialog.somethingWentWrongDialog(activity);
+
                 }
             }
 
@@ -483,8 +610,8 @@ public class LeadListFragment extends Fragment {
 
     private void startJourney() {
 
-        AlertDialog pd = MyProgressDialog.createAlertDialogDsb(context);
-        pd.show();
+        AlertDialog pDialog = MyProgressDialog.createAlertDialogDsb(context);
+        pDialog.show();
 
         String geoCode = latitude + "," + longitude;
 
@@ -530,37 +657,67 @@ public class LeadListFragment extends Fragment {
                             bundle.putString(MyConstantKey.STAGE, strStage);
                             bundle.putString(MyConstantKey.LEAD_ID, strLeadId);
 
-                            bundle.putString(MyConstantKey.QRVERIFY, strQrverify);
+                            bundle.putString(MyConstantKey.QRVERIFY, strQrVerify);
+                            bundle.putString(MyConstantKey.RESCHEDULE, strReschedule);
+                            bundle.putString(MyConstantKey.IS_CALLING, strIsCalling);
+                            bundle.putString(MyConstantKey.REQUEST_TYPE, strRequestType);
 
                             ReplaceFragmentUtils.replaceFragment(new PickupTrackingFragment(), bundle, (AppCompatActivity) activity);
 
-                            pd.dismiss();
+                            pDialog.dismiss();
                             Snackbar.make(binding.mainLayout, message, Snackbar.LENGTH_LONG).show();
 
                         } else {
 
-                            if (message.equalsIgnoreCase("Lead is not Allocated yet.")) {
-                                MyErrorDialog.activityFinishErrorDialog(context, activity, message);
+                            if (message.equalsIgnoreCase("Lead is not Allocated yet.") || message.equalsIgnoreCase("Lead is already Allocated")
+                                    || message.equalsIgnoreCase("Lead is not allocated to you") || message.equalsIgnoreCase("Lead is already cancelled.")
+                                    || message.equalsIgnoreCase("Lead has been cancelled") || message.equalsIgnoreCase("Lead has been cancelled.")) {
+                                leadCancelErrorDialog(message);
                             } else {
                                 MyErrorDialog.nonFinishErrorDialog(context, message);
                             }
 
-                            pd.dismiss();
+                            pDialog.dismiss();
                         }
 
                     } catch (JSONException e) {
-                        pd.dismiss();
+                        pDialog.dismiss();
                         MyErrorDialog.somethingWentWrongDialog(activity);
                     }
                 } else {
-                    pd.dismiss();
-                    MyErrorDialog.somethingWentWrongDialog(activity);
+
+                    if (response.code() == 400 || response.code() == 500) {
+                        try {
+                            String errorBody = response.errorBody().string();
+                            BadRequestHandle errorResponse = new Gson().fromJson(errorBody, BadRequestHandle.class);
+                            MyErrorDialog.nonFinishErrorDialog(context, errorResponse.getMessage());
+
+                        } catch (IOException e) {
+                            MyErrorDialog.somethingWentWrongDialog(activity);
+                        }
+
+                    } else if (response.code() == 401) {
+                        try {
+                            String errorResponse = response.errorBody().string();
+                            JSONObject responseObject = new JSONObject(errorResponse);
+                            String message = responseObject.getString("message");
+                            leadCancelErrorDialog(message);
+
+                        } catch (Exception e) {
+                            MyErrorDialog.somethingWentWrongDialog(activity);
+                        }
+                    } else {
+                        MyErrorDialog.somethingWentWrongDialog(activity);
+                    }
+
+                    pDialog.dismiss();
+
                 }
             }
 
             @Override
             public void onFailure(@NonNull Call<JsonObject> call, @NonNull Throwable t) {
-                pd.dismiss();
+                pDialog.dismiss();
                 MyErrorDialog.somethingWentWrongDialog(activity);
             }
         });
@@ -572,25 +729,41 @@ public class LeadListFragment extends Fragment {
         binding.noDataFoundLy.setVisibility(View.GONE);
         binding.recyclerView.setVisibility(View.VISIBLE);
 
-        LeadListAdapter adapter = new LeadListAdapter(arrayList, context, activity);
+        LeadListAdapter adapter = new LeadListAdapter(arrayList, context, activity, schedulerPermission);
         binding.recyclerView.setAdapter(adapter);
         binding.recyclerView.setLayoutManager(new LinearLayoutManager(context, RecyclerView.VERTICAL, false));
 
         adapter.MyInterface(new LeadItemClicked() {
             @Override
-            public void onItemClicked(String type, String leadId, String stage, String amount, String count, String qrVerify) {
+            public void onItemClicked(String type, String leadId, String stage, String amount, String count, String qrVerify, ArrayList<String> list, String reschedule, String isCalling, String requestType) {
 
                 ConverterUtils.hideKeyboard(activity);
 
                 strLeadId = leadId;
                 strAmount = amount;
                 strCount = count;
-                strQrverify = qrVerify;
+                strQrVerify = qrVerify;
                 strStage = stage;
+                preferredTimeList = list;
+                strReschedule = reschedule;
+                strIsCalling = isCalling;
+                strRequestType = requestType;
 
                 if (type.equalsIgnoreCase("accept")) {
-                    whichButtonClicked = "accept";
-                    checkPermissionAndGetLocation();
+
+                    //   if (LeadListFragment.schedulerPermission.equalsIgnoreCase("1")) {
+
+                    if (!preferredTimeList.isEmpty()) {
+                        showAcceptConfirmationDialog(preferredTimeList);
+                    } else {
+                        MyErrorDialog.nonFinishErrorDialog(context, "No timeslots available for today.\nPlease reschedule for Next Day.");
+                    }
+
+
+//                    } else {
+//                        whichButtonClicked = "accept";
+//                        checkPermissionAndGetLocation();
+//                    }
 
 //                    if (latitude.equalsIgnoreCase("") || longitude.equalsIgnoreCase("") || latitude.equalsIgnoreCase("0.0") || longitude.equalsIgnoreCase("0.0")) {
 //
@@ -615,7 +788,6 @@ public class LeadListFragment extends Fragment {
 //                        getRemarkList(context, activity,leadId,retailerId,latitude,longitude);
 //                    }
 
-
                 } else if (type.equalsIgnoreCase("proceedToJourney")) {
 
                     whichButtonClicked = "proceedToJourney";
@@ -628,10 +800,369 @@ public class LeadListFragment extends Fragment {
 //                        startJourney(leadID);
 //                    }
 
+                } else {
+                    getRescheduleRemark();
                 }
 
             }
         });
+
+    }
+
+    private void showAcceptConfirmationDialog(ArrayList<String> list) {
+
+        selectedPreferredTime = "";
+
+        androidx.appcompat.app.AlertDialog alertDialog = new androidx.appcompat.app.AlertDialog.Builder(context).create();
+        LayoutInflater inflater = LayoutInflater.from(context);
+        View convertView = inflater.inflate(R.layout.accept_confirmation_dialog, null);
+        alertDialog.getWindow().setBackgroundDrawableResource(R.drawable.rounded_back);
+
+        alertDialog.setCancelable(false);
+        alertDialog.setView(convertView);
+
+        alertDialog.show();
+
+        ImageView imgClose = convertView.findViewById(R.id.imgClose);
+        AutoCompleteTextView autoTime = convertView.findViewById(R.id.auto_time);
+        TextView tvSubmit = convertView.findViewById(R.id.tvSubmit);
+
+        imgClose.setOnClickListener(view -> {
+            alertDialog.dismiss();
+        });
+
+//        ArrayAdapter<String> adapter = new ArrayAdapter<>(context,R.layout.remarks_item,R.id.tv_item, list);
+//        autoTime.setDropDownWidth(ViewGroup.LayoutParams.MATCH_PARENT);
+//        autoTime.setAdapter(adapter);
+
+        autoTime.setOnClickListener(view -> {
+            //  autoTime.showDropDown();
+            autoTime.setError("", null);
+            openBottomSheet(list, autoTime, "Select Preferred Time");
+        });
+
+//        autoTime.setOnItemClickListener(new AdapterView.OnItemClickListener() {
+//            @Override
+//            public void onItemClick(AdapterView<?> adapterView, View view, int i, long l) {
+//              //  selectedPreferredTime = list.get(i);
+//            }
+//        });
+
+        tvSubmit.setOnClickListener(view -> {
+            selectedPreferredTime = autoTime.getText().toString();
+            if (!selectedPreferredTime.isEmpty()) {
+                whichButtonClicked = "accept";
+                checkPermissionAndGetLocation();
+                alertDialog.dismiss();
+            } else {
+                autoTime.setError("Required*");
+            }
+        });
+
+    }
+
+    private void openBottomSheet(ArrayList<String> list, AutoCompleteTextView autoTv, String listType) {
+
+        Dialog dialog = new Dialog(context);
+        //   BottomSheetDialog dialog = new BottomSheetDialog(context);
+        View view = activity.getLayoutInflater().inflate(R.layout.autocomplete_dropdown, null);
+        dialog.setContentView(view);
+
+        ListView listView = view.findViewById(R.id.listView);
+        TextView tv = view.findViewById(R.id.tvSelect);
+        ImageView imgClose = view.findViewById(R.id.imgClose);
+
+        imgClose.setOnClickListener(view1 -> {
+            dialog.dismiss();
+        });
+
+        tv.setText(listType);
+
+        //  ArrayAdapter<String> adapter = new ArrayAdapter<>(context, android.R.layout.simple_list_item_1, remarkList);
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(context, R.layout.remarks_item, R.id.tv_item, list);
+        listView.setAdapter(adapter);
+
+        listView.setOnItemClickListener((parent, item, position, id) -> {
+
+            autoTv.setText(list.get(position));
+            dialog.dismiss();
+        });
+
+        dialog.getWindow().setBackgroundDrawableResource(R.drawable.dsb_white_back);
+        dialog.getWindow().setGravity(Gravity.BOTTOM);
+        dialog.getWindow().setWindowAnimations(R.style.DsbDialogAnimation);
+        dialog.getWindow().setLayout(ViewGroup.LayoutParams.MATCH_PARENT, (int) (context.getResources().getDisplayMetrics().heightPixels * 0.5));
+        dialog.show();
+    }
+
+    ///////////  reschedule
+
+    @SuppressLint("SetTextI18n")
+    public void getRescheduleRemark() {
+
+        AlertDialog pDialog = MyProgressDialog.createAlertDialogDsb(context);
+
+        String geoCode = latitude + "," + longitude;
+
+        RetrofitClient.getInstance().getApi().getRescheduleRemark(retailerId, geoCode).enqueue(new Callback<JsonObject>() {
+            @Override
+            public void onResponse(@NonNull Call<JsonObject> call, @NonNull Response<JsonObject> response) {
+                if (response.isSuccessful()) {
+                    try {
+                        JSONObject responseObject = new JSONObject(String.valueOf(response.body()));
+                        boolean status = responseObject.getBoolean("status");
+                        String message = responseObject.getString("message");
+
+                        if (status) {
+
+                            JSONArray dataArray = responseObject.getJSONArray("data");
+
+                            ArrayList<String> remarkList = new ArrayList<>();
+
+                            for (int i = 0; i < dataArray.length(); i++) {
+                                String proofType = dataArray.getString(i);
+                                remarkList.add(proofType);
+                            }
+
+                            showRescheduleDialog(remarkList);
+                            pDialog.dismiss();
+
+                        } else {
+                            MyErrorDialog.nonFinishErrorDialog(context, message);
+                            pDialog.dismiss();
+                        }
+
+                    } catch (JSONException e) {
+                        MyErrorDialog.somethingWentWrongDialog(activity);
+                        pDialog.dismiss();
+                    }
+                } else {
+                    MyErrorDialog.somethingWentWrongDialog(activity);
+                    pDialog.dismiss();
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<JsonObject> call, @NonNull Throwable t) {
+                MyErrorDialog.somethingWentWrongDialog(activity);
+                pDialog.dismiss();
+            }
+        });
+
+    }
+
+    private void showRescheduleDialog(ArrayList<String> list) {
+
+//        LocalDate today = LocalDate.now();
+//        LocalDate nextDate = today.plusDays(1);
+
+        selectedRemarks = "";
+        selectedDate = "Tomorrow";
+
+        androidx.appcompat.app.AlertDialog alertDialog = new androidx.appcompat.app.AlertDialog.Builder(context).create();
+        LayoutInflater inflater = LayoutInflater.from(context);
+        View convertView = inflater.inflate(R.layout.dsb_reschedule_dialog, null);
+        alertDialog.getWindow().setBackgroundDrawableResource(R.drawable.rounded_back);
+
+        alertDialog.setCancelable(false);
+        alertDialog.setView(convertView);
+
+        alertDialog.show();
+
+        ImageView imgClose = convertView.findViewById(R.id.imgClose);
+        AutoCompleteTextView autoTime = convertView.findViewById(R.id.auto_time);
+        AutoCompleteTextView autoRemarks = convertView.findViewById(R.id.auto_remark);
+        TextView tvSubmit = convertView.findViewById(R.id.tvSubmit);
+
+        RadioGroup rbGroup = convertView.findViewById(R.id.rbGroup);
+        RadioButton rbToday = convertView.findViewById(R.id.rbToday);
+        RadioButton rbTomorrow = convertView.findViewById(R.id.rbTomorrow);
+
+        rbToday.setEnabled(false);
+        rbToday.setTextColor(getResources().getColor(R.color.grey_idfc));
+        rbTomorrow.setChecked(true);
+
+        ColorStateList colorStateList = new ColorStateList(
+                new int[][]{
+                        new int[]{android.R.attr.state_checked},
+                        new int[]{-android.R.attr.state_checked}
+                },
+                new int[]{
+                        ContextCompat.getColor(context, R.color.sky_blue),
+                        ContextCompat.getColor(context, R.color.grey_idfc)
+                }
+        );
+
+        rbTomorrow.setButtonTintList(colorStateList);
+
+
+//        if (rbToday.isSelected()){
+//            selectedDate = rbToday.getText();
+//        }
+//        else {
+//            selectedDate = nextDate.toString();
+//        }
+
+
+//        rbGroup.setOnCheckedChangeListener(new RadioGroup.OnCheckedChangeListener() {
+//            @Override
+//            public void onCheckedChanged(RadioGroup radioGroup, int i) {
+//                RadioButton rb = convertView.findViewById(i);
+//                String selectedText = rb.getText().toString();
+//                Toast.makeText(context, selectedText, Toast.LENGTH_SHORT).show();
+//
+//                if (selectedText.equalsIgnoreCase("today")) {
+//                    selectedDate = today.toString();
+//                }
+//                else {
+//                    selectedDate = nextDate.toString();
+//                }
+//            }
+//        });
+
+        imgClose.setOnClickListener(view -> {
+            alertDialog.dismiss();
+        });
+
+//        ArrayAdapter<String> adapter = new ArrayAdapter<>(context,R.layout.remarks_item,R.id.tv_item, list);
+//        autoRemarks.setDropDownWidth(ViewGroup.LayoutParams.MATCH_PARENT);
+//        autoRemarks.setAdapter(adapter);
+        autoRemarks.setOnClickListener(view -> {
+            //  autoRemarks.showDropDown();
+            openBottomSheet(list, autoRemarks, "Select Remark");
+            autoRemarks.setError(null);
+        });
+//        autoRemarks.setOnItemClickListener(new AdapterView.OnItemClickListener() {
+//            @Override
+//            public void onItemClick(AdapterView<?> adapterView, View view, int i, long l) {
+//                selectedRemarks = list.get(i);
+//            }
+//        });
+
+        tvSubmit.setOnClickListener(view -> {
+            selectedRemarks = autoRemarks.getText().toString();
+
+            if (!selectedRemarks.isEmpty()) {
+                alertDialog.dismiss();
+                whichButtonClicked = "reschedule";
+                checkPermissionAndGetLocation();
+
+            } else {
+                autoRemarks.setError("Required");
+            }
+
+        });
+
+    }
+
+    private void rescheduleLead() {
+
+        AlertDialog pDialog = MyProgressDialog.createAlertDialogDsb(context);
+
+        String geoCode = latitude + "," + longitude;
+
+        RetrofitClient.getInstance().getApi().rescheduleLead(strLeadId, retailerId, "", selectedDate, selectedRemarks, geoCode)
+                .enqueue(new Callback<JsonObject>() {
+                    @SuppressLint("SetTextI18n")
+                    @Override
+                    public void onResponse(@NonNull Call<JsonObject> call, @NonNull Response<JsonObject> response) {
+
+                        if (response.isSuccessful()) {
+                            try {
+                                JSONObject responseObject = new JSONObject(String.valueOf(response.body()));
+                                boolean status = responseObject.getBoolean("status");
+                                String message = responseObject.getString("message");
+                                int statusCode = responseObject.getInt("statuscode");
+
+                                if (statusCode == 200) {
+                                    Snackbar.make(binding.mainLayout, message, Snackbar.LENGTH_LONG).show();
+                                    pDialog.dismiss();
+                                    getLeadList("0");
+
+                                } else {
+
+                                    if (message.equalsIgnoreCase("Lead is not Allocated yet.") || message.equalsIgnoreCase("Lead is already Allocated") || message.equalsIgnoreCase("Lead is not allocated to you") || message.equalsIgnoreCase("Lead is already cancelled.") || message.equalsIgnoreCase("Lead has been cancelled") || message.equalsIgnoreCase("Lead has been cancelled.")) {
+                                        leadCancelErrorDialog(message);
+                                    } else {
+                                        MyErrorDialog.nonFinishErrorDialog(context, message);
+                                    }
+
+                                    pDialog.dismiss();
+                                }
+
+                            } catch (JSONException e) {
+                                MyErrorDialog.somethingWentWrongDialog(activity);
+                                pDialog.dismiss();
+                            }
+
+                        } else {
+                            if (response.code() == 400 || response.code() == 500) {
+                                try {
+                                    String errorBody = response.errorBody().string();
+                                    BadRequestHandle errorResponse = new Gson().fromJson(errorBody, BadRequestHandle.class);
+                                    MyErrorDialog.nonFinishErrorDialog(context, errorResponse.getMessage());
+
+                                } catch (IOException e) {
+                                    MyErrorDialog.somethingWentWrongDialog(activity);
+                                }
+
+                            } else if (response.code() == 401) {
+                                try {
+                                    String errorResponse = response.errorBody().string();
+                                    JSONObject responseObject = new JSONObject(errorResponse);
+                                    String message = responseObject.getString("message");
+                                    leadCancelErrorDialog(message);
+
+                                } catch (Exception e) {
+                                    MyErrorDialog.somethingWentWrongDialog(activity);
+                                }
+                            } else {
+                                MyErrorDialog.somethingWentWrongDialog(activity);
+                            }
+
+                            pDialog.dismiss();
+
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(@NonNull Call<JsonObject> call, @NonNull Throwable t) {
+                        MyErrorDialog.somethingWentWrongDialog(activity);
+                        pDialog.dismiss();
+                        selectedRemarks = "";
+                    }
+                });
+
+    }
+
+    ///////// reschedule
+
+    public void leadCancelErrorDialog(String msg) {
+
+        AlertDialog alertDialog = new AlertDialog.Builder(context).create();
+        LayoutInflater inflater = LayoutInflater.from(context);
+        View convertView = inflater.inflate(R.layout.error_view, null);
+        alertDialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+        TextView showErrorTT = convertView.findViewById(R.id.showErrorTT);
+        ImageView ivClose = convertView.findViewById(R.id.iv_close);
+        TextView okayBtn = convertView.findViewById(R.id.okayBtn);
+
+        okayBtn.setOnClickListener(v -> {
+            alertDialog.dismiss();
+            getLeadList("0");
+            binding.tvPending.setBackgroundResource(R.drawable.rounded_green);
+            binding.tvPending.setTextColor(getResources().getColor(R.color.white));
+            binding.tvAllocated.setBackgroundResource(R.drawable.rounded_border);
+            binding.tvAllocated.setTextColor(getResources().getColor(R.color.grey_idfc));
+            binding.tvCompleted.setBackgroundResource(R.drawable.rounded_border);
+            binding.tvCompleted.setTextColor(getResources().getColor(R.color.grey_idfc));
+
+        });
+
+        showErrorTT.setText(msg);
+        alertDialog.setView(convertView);
+        alertDialog.setCancelable(false);
+        alertDialog.show();
 
     }
 
@@ -771,9 +1302,11 @@ public class LeadListFragment extends Fragment {
                     if (whichButtonClicked.equalsIgnoreCase("accept")) {
                         assignLead();
                     } else if (whichButtonClicked.equalsIgnoreCase("cancelRequest")) {
-                        getRemarkList(context, activity, strLeadId, retailerId, latitude, longitude);
+                        CancelRequest.getRemarkList(context, activity, binding.mainLayout, strLeadId, retailerId, latitude, longitude);
                     } else if (whichButtonClicked.equalsIgnoreCase("proceedToJourney")) {
                         startJourney();
+                    } else if (whichButtonClicked.equalsIgnoreCase("reschedule")) {
+                        rescheduleLead();
                     } else {
                         Snackbar.make(binding.mainLayout, "Other button clicked", Snackbar.LENGTH_LONG).show();
                     }

@@ -1,13 +1,23 @@
 package com.service.idfcmodule.models;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class LeadModel {
-    String leadId, jobId,srNo, jobType, jobSubType, pickUpAddress, date, timeFrom,timeTo,count, status, amount, documentType, stage, lat, longi, mobile, branchName, branchMobile,ifscCode,delivery,dropAddress, currentDate ;
+    String leadId, jobId,srNo, jobType, jobSubType, pickUpAddress, date, timeFrom,timeTo,count, status, amount, documentType, stage, lat, longi, mobile, branchName,branchCode, branchMobile,ifscCode,delivery,dropAddress, currentDate ;
     String leadStatus;
     String distance;
     String timer;
     String createdAt;
     String qrVerify;
     String customerName;
+    ArrayList<String> preferredTimeList;
+    String preferredTime;
+    String reschedule;
+    String counterfeitAmount;
+    String isCalling;
+    String requestType;
+    String source;
 
     public String getLeadId() {
         return leadId;
@@ -239,5 +249,69 @@ public class LeadModel {
 
     public void setCustomerName(String customerName) {
         this.customerName = customerName;
+    }
+
+    public ArrayList<String> getPreferredTimeList() {
+        return preferredTimeList;
+    }
+
+    public void setPreferredTimeList(ArrayList<String> preferredTimeList) {
+        this.preferredTimeList = preferredTimeList;
+    }
+
+    public String getPreferredTime() {
+        return preferredTime;
+    }
+
+    public void setPreferredTime(String preferredTime) {
+        this.preferredTime = preferredTime;
+    }
+
+    public String getReschedule() {
+        return reschedule;
+    }
+
+    public void setReschedule(String reschedule) {
+        this.reschedule = reschedule;
+    }
+
+    public String getCounterfeitAmount() {
+        return counterfeitAmount;
+    }
+
+    public void setCounterfeitAmount(String counterfeitAmount) {
+        this.counterfeitAmount = counterfeitAmount;
+    }
+
+    public String getIsCalling() {
+        return isCalling;
+    }
+
+    public void setIsCalling(String isCalling) {
+        this.isCalling = isCalling;
+    }
+
+    public String getRequestType() {
+        return requestType;
+    }
+
+    public void setRequestType(String requestType) {
+        this.requestType = requestType;
+    }
+
+    public String getBranchCode() {
+        return branchCode;
+    }
+
+    public void setBranchCode(String branchCode) {
+        this.branchCode = branchCode;
+    }
+
+    public String getSource() {
+        return source;
+    }
+
+    public void setSource(String source) {
+        this.source = source;
     }
 }

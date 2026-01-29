@@ -23,10 +23,13 @@ import android.view.ViewGroup;
 import android.widget.Toast;
 
 import com.google.android.material.snackbar.Snackbar;
+import com.google.gson.Gson;
 import com.google.gson.JsonObject;
+import com.service.idfcmodule.IdfcMainActivity;
 import com.service.idfcmodule.R;
 import com.service.idfcmodule.adaptors.BankListAdapter;
 import com.service.idfcmodule.databinding.FragmentBankListBinding;
+import com.service.idfcmodule.models.BadRequestHandle;
 import com.service.idfcmodule.models.BankModel;
 import com.service.idfcmodule.myinterface.BankItemClicked;
 import com.service.idfcmodule.utils.MyConstantKey;
@@ -40,6 +43,7 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.io.IOException;
 import java.util.ArrayList;
 
 import retrofit2.Call;
@@ -55,7 +59,10 @@ public class BankListFragment extends Fragment {
     Context context;
     Activity activity;
 
+    String selectedSource = "";
     String selectedBankId = "";
+    String selectedScheduler = "";
+    String selectedCounterfeit = "";
     ArrayList<BankModel> bankList;
 
     @Override
@@ -84,6 +91,19 @@ public class BankListFragment extends Fragment {
         if (networkStatus.equalsIgnoreCase("Connected")) {
             getBankList();
             saveAppVersion();
+
+//            Bundle bundle = new Bundle();
+//            bundle.putString(MyConstantKey.AMOUNT, "2000.00");
+//            bundle.putString(MyConstantKey.JOB_ID, "REF1001427852");
+//            bundle.putString(MyConstantKey.SR_NO, "1001427852");
+//            bundle.putString(MyConstantKey.LEAD_ID, "16169");
+//            bundle.putString(MyConstantKey.JOB_SUBTYPE, "cash");
+//            bundle.putString(MyConstantKey.REATTEMPT, "0");
+//            bundle.putString(MyConstantKey.CUSTOMER_NAME, "Nitin Piyush Patil");
+//            LeadListFragment.counterfeitPermission = "1";
+//            LeadListFragment.bankId = "12";
+//            ReplaceFragmentUtils.replaceFragment(new CashCalculateFragment(), bundle, (AppCompatActivity) activity);
+
         } else {
             MyErrorDialog.activityFinishErrorDialog(context, activity, networkStatus);
         }
@@ -97,7 +117,7 @@ public class BankListFragment extends Fragment {
     private void clickEvents() {
 
         binding.leadTopLy.imgBack.setOnClickListener(v -> {
-            activity.onBackPressed();
+            activity.finish();
         });
 
         binding.tvNext.setOnClickListener(v -> {
@@ -105,6 +125,7 @@ public class BankListFragment extends Fragment {
             if (networkStatus.equalsIgnoreCase("Connected")) {
                 if (!selectedBankId.equalsIgnoreCase("")) {
                     Bundle bundle = new Bundle();
+                    bundle.putString(MyConstantKey.SOURCE, selectedSource);
                     bundle.putString(MyConstantKey.BANK_ID, selectedBankId);
                     ReplaceFragmentUtils.replaceFragment(new LeadListFragment(), bundle, (AppCompatActivity) activity);
                     selectedBankId = "";
@@ -142,24 +163,24 @@ public class BankListFragment extends Fragment {
 
                         } else {
                             //  pd.dismiss();
-                            Snackbar.make(binding.mainLayout, "version error", Snackbar.LENGTH_LONG).show();
+                            Snackbar.make(binding.mainLayout, message, Snackbar.LENGTH_LONG).show();
                         }
 
                     } catch (JSONException e) {
                         //  pd.dismiss();
-                        Snackbar.make(binding.mainLayout, "version error", Snackbar.LENGTH_LONG).show();
+                        Snackbar.make(binding.mainLayout, "version not saved", Snackbar.LENGTH_LONG).show();
                     }
                 } else {
                     //  pd.dismiss();
 
-                    Snackbar.make(binding.mainLayout, "version error", Snackbar.LENGTH_LONG).show();
+                    Snackbar.make(binding.mainLayout, "version not saved", Snackbar.LENGTH_LONG).show();
                 }
             }
 
             @Override
             public void onFailure(@NonNull Call<JsonObject> call, @NonNull Throwable t) {
                 //   pd.dismiss();
-                Snackbar.make(binding.mainLayout, "version error", Snackbar.LENGTH_LONG).show();
+                Snackbar.make(binding.mainLayout, "version not saved", Snackbar.LENGTH_LONG).show();
 
             }
         });
@@ -171,7 +192,7 @@ public class BankListFragment extends Fragment {
         AlertDialog pd = MyProgressDialog.createAlertDialogDsb(context);
         pd.show();
 
-        RetrofitClient.getInstance().getApi().getBankList().enqueue(new Callback<JsonObject>() {
+        RetrofitClient.getInstance().getApi().getBankList(retailerId).enqueue(new Callback<JsonObject>() {
             @Override
             public void onResponse(@NonNull Call<JsonObject> call, @NonNull Response<JsonObject> response) {
                 if (response.isSuccessful()) {
@@ -191,17 +212,24 @@ public class BankListFragment extends Fragment {
                             for (int i = 0; i < dataArray.length(); i++) {
 
                                 JSONObject dataObject = dataArray.getJSONObject(i);
+
                                 String bankName = dataObject.optString("name");
-                                //   bankName = "Au Small Finance Bank";
+                                String source = dataObject.optString("dsb_source");
                                 String bankId = dataObject.optString("id");
-                                //   bankId = "13";
+
                                 String bankLogoUrl = dataObject.optString("image");
-                                //    bankLogoUrl = "https://companieslogo.com/img/orig/AUBANK.NS-1d52c885.png?t=1720244490";
+
+                                JSONObject permissionObj = dataObject.getJSONObject("permission");
+                                String scheduler = permissionObj.optString("scheduler");
+                                String counterfeit = permissionObj.optString("counterfeit");
 
                                 BankModel bankModel = new BankModel();
                                 bankModel.setBankName(bankName);
                                 bankModel.setBankId(bankId);
                                 bankModel.setLogoUrl(bankLogoUrl);
+                                bankModel.setScheduler(scheduler);
+                                bankModel.setCounterfeit(counterfeit);
+                                bankModel.setBankSource(source);
 
                                 bankList.add(bankModel);
 
@@ -214,8 +242,10 @@ public class BankListFragment extends Fragment {
                             pd.dismiss();
 
                         } else {
+
+                            MyErrorDialog.somethingWentWrongDialog(activity);
                             pd.dismiss();
-                            MyErrorDialog.nonFinishErrorDialog(context, message);
+
                         }
 
                     } catch (JSONException e) {
@@ -223,8 +253,23 @@ public class BankListFragment extends Fragment {
                         MyErrorDialog.somethingWentWrongDialog(activity);
                     }
                 } else {
+
+                    if (response.code() == 400) {
+                        try {
+                            String errorBody = response.errorBody().string();
+                            BadRequestHandle errorResponse = new Gson().fromJson(errorBody, BadRequestHandle.class);
+                            MyErrorDialog.nonFinishErrorDialog(context, errorResponse.getMessage());
+
+                        } catch (IOException e) {
+                            MyErrorDialog.somethingWentWrongDialog(activity);
+                        }
+
+                    } else {
+                        MyErrorDialog.somethingWentWrongDialog(activity);
+                    }
+
                     pd.dismiss();
-                    MyErrorDialog.somethingWentWrongDialog(activity);
+
                 }
             }
 
@@ -245,10 +290,17 @@ public class BankListFragment extends Fragment {
 
         adapter.MyInterface(new BankItemClicked() {
             @Override
-            public void onItemClicked(String bankId) {
+            public void onItemClicked(String bankId, String scheduler, String counterfeit, String source) {
+                selectedSource = source;
                 selectedBankId = bankId;
+                selectedScheduler = scheduler;
+                selectedCounterfeit = counterfeit;
+
                 Bundle bundle = new Bundle();
+                bundle.putString(MyConstantKey.SOURCE, selectedSource);
                 bundle.putString(MyConstantKey.BANK_ID, selectedBankId);
+                bundle.putString(MyConstantKey.SCHEDULER, selectedScheduler);
+                bundle.putString(MyConstantKey.COUNTERFEIT, selectedCounterfeit);
                 ReplaceFragmentUtils.replaceFragment(new LeadListFragment(), bundle, (AppCompatActivity) activity);
             }
         });

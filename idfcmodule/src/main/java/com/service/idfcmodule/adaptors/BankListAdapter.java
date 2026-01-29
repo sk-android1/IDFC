@@ -52,9 +52,12 @@ public class BankListAdapter extends RecyclerView.Adapter<BankListAdapter.MyView
 
     @Override
     public void onBindViewHolder(@NonNull MyViewHolder holder, @SuppressLint("RecyclerView") int position) {
+        String bankSource = bankList.get(position).getBankSource();
         String bankName = bankList.get(position).getBankName();
         String bankId = bankList.get(position).getBankId();
         String bankLogo = bankList.get(position).getLogoUrl();
+        String scheduler = bankList.get(position).getScheduler();
+        String counterfeit = bankList.get(position).getCounterfeit();
 
         holder.binding.tvBank.setText(bankName);
         Picasso.get().load(bankLogo).into(holder.binding.imgLogo);
@@ -75,7 +78,7 @@ public class BankListAdapter extends RecyclerView.Adapter<BankListAdapter.MyView
 //            notifyItemChanged(position);
 //
 
-            recyclerViewItemClicked.onItemClicked(bankId);
+            recyclerViewItemClicked.onItemClicked(bankId,scheduler,counterfeit,bankSource);
 
         });
 

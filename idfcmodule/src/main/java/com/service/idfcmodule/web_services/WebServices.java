@@ -8,10 +8,10 @@ import retrofit2.Call;
 import retrofit2.http.Field;
 import retrofit2.http.FormUrlEncoded;
 import retrofit2.http.GET;
+import retrofit2.http.Header;
 import retrofit2.http.Multipart;
 import retrofit2.http.POST;
 import retrofit2.http.Part;
-import retrofit2.http.Query;
 import retrofit2.http.Url;
 
 public interface WebServices {
@@ -66,6 +66,32 @@ public interface WebServices {
             @Field("geo_code") String geo_code
     );
 
+    @FormUrlEncoded
+    @POST("retailer/reschedule/remark-list")
+    Call<JsonObject> getRescheduleRemark(
+            @Field("agent_id") String agent_id,
+            @Field("geo_code") String geo_code
+    );
+
+    @FormUrlEncoded
+    @POST("retailer/reschedule/preferredTimeList")
+    Call<JsonObject> getRescheduleTime(
+            @Field("agent_id") String agent_id,
+            @Field("job_subtype") String job_subtype,
+            @Field("geo_code") String geo_code
+    );
+
+    @FormUrlEncoded
+    @POST("retailer/reschedule/lead-date")
+    Call<JsonObject> rescheduleLead(
+            @Field("lead_id") String lead_id,
+            @Field("agent_id") String agent_id,
+            @Field("preferred_time") String preferred_time,
+            @Field("date") String date,
+            @Field("remark") String remark,
+            @Field("geo_code") String geo_code
+    );
+
     @Multipart
     @POST("retailer/upload-document")
     Call<JsonObject> uploadDocument(
@@ -84,8 +110,9 @@ public interface WebServices {
             @Part() MultipartBody.Part agentImage
     );
 
+    @FormUrlEncoded
     @POST("bankList")
-    Call<JsonObject> getBankList();
+    Call<JsonObject> getBankList(@Field("agent_id") String agent_id);
 
     @FormUrlEncoded
     @POST("retailer/lead-list")
@@ -98,10 +125,12 @@ public interface WebServices {
 
     @FormUrlEncoded
     @POST("retailer/allocate-lead")
-    Call<JsonObject> allocatedLead(
+    Call<JsonObject> allocateLead(
             @Field("lead_id") String lead_id,
             @Field("agent_id") String agent_id,
-            @Field("geo_code") String geo_code
+            @Field("preferred_time") String preferred_time,
+            @Field("geo_code") String geo_code,
+            @Field("cra") String cra
     );
 
     @FormUrlEncoded
@@ -113,7 +142,9 @@ public interface WebServices {
     );
 
     @GET
-    Call<JsonObject> verifyUserByUrl(@Url String url);
+    Call<JsonObject> verifyUserByUrl(@Header("APP-SOURCE") String DSB_APP_SOURCE,
+                                     @Header("APP-SECRET") String DSB_APP_SECRET,
+                                     @Url String url);
 
 
     @FormUrlEncoded
@@ -172,7 +203,16 @@ public interface WebServices {
             @Field("agent_id") String agent_id,
             @Field("reattempt") String reattempt,
             @Field("data") String data,
-             @Field("geo_code") String geo_code
+            @Field("geo_code") String geo_code
+    );
+    @FormUrlEncoded
+    @POST("retailer/counterfeit-data")
+    Call<JsonObject> cashCalculateCounterfeit(
+            @Field("lead_id") String lead_id,
+            @Field("agent_id") String agent_id,
+            @Field("reattempt") String reattempt,
+            @Field("data") String data,
+            @Field("geo_code") String geo_code
     );
 
     @FormUrlEncoded

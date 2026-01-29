@@ -159,7 +159,7 @@ public class DeliveredChequeUploadFragmentNew extends Fragment {
         });
 
         binding.tvCancelReq.setOnClickListener(view -> {
-            getRemarkList(context, activity, leadId, retailerId,"","");
+            getRemarkList(context, activity,binding.mainLayout, leadId, retailerId,"","");
         });
 
     }
@@ -503,7 +503,7 @@ public class DeliveredChequeUploadFragmentNew extends Fragment {
                                     BadRequestHandle errorResponse = new Gson().fromJson(errorBody, BadRequestHandle.class);
                                     MyErrorDialog.nonFinishErrorDialog(context, errorResponse.getMessage());
                                 } catch (IOException e) {
-                                    throw new RuntimeException(e);
+                                    MyErrorDialog.somethingWentWrongDialog(getActivity());
                                 }
 
                             } else {
@@ -606,7 +606,7 @@ public class DeliveredChequeUploadFragmentNew extends Fragment {
                                     BadRequestHandle errorResponse = new Gson().fromJson(errorBody, BadRequestHandle.class);
                                     MyErrorDialog.nonFinishErrorDialog(context, errorResponse.getMessage());
                                 } catch (IOException e) {
-                                    throw new RuntimeException(e);
+                                    MyErrorDialog.somethingWentWrongDialog(getActivity());
                                 }
 
                             } else {
@@ -737,7 +737,7 @@ public class DeliveredChequeUploadFragmentNew extends Fragment {
                                     BadRequestHandle errorResponse = new Gson().fromJson(errorBody, BadRequestHandle.class);
                                     MyErrorDialog.nonFinishErrorDialog(context, errorResponse.getMessage());
                                 } catch (IOException e) {
-                                    throw new RuntimeException(e);
+                                    MyErrorDialog.somethingWentWrongDialog(getActivity());
                                 }
 
                             } else {
@@ -841,7 +841,7 @@ public class DeliveredChequeUploadFragmentNew extends Fragment {
                                     BadRequestHandle errorResponse = new Gson().fromJson(errorBody, BadRequestHandle.class);
                                     MyErrorDialog.nonFinishErrorDialog(context, errorResponse.getMessage());
                                 } catch (IOException e) {
-                                    throw new RuntimeException(e);
+                                    MyErrorDialog.somethingWentWrongDialog(getActivity());
                                 }
 
                             } else {

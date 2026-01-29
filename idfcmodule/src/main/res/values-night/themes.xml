@@ -40,4 +40,9 @@
         <item name="android:background">@color/grey</item>
     </style>
 
+    <style name="DsbDialogAnimation">
+        <item name="android:windowEnterAnimation">@anim/dsb_bottom_to_top</item>
+        <item name="android:windowExitAnimation">@anim/dsb_top_to_bottom</item>
+    </style>
+
 </resources>

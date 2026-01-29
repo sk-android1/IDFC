@@ -63,4 +63,23 @@ public class MyErrorDialog {
         alertDialog.show();
     }
 
+    public static void leadCancelErrorDialog(String msg,Activity activity, Context context) {
+        AlertDialog alertDialog = new AlertDialog.Builder(context).create();
+        LayoutInflater inflater = LayoutInflater.from(context);
+        View convertView = inflater.inflate(R.layout.error_view, null);
+        alertDialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+        TextView showErrorTT = convertView.findViewById(R.id.showErrorTT);
+        ImageView ivClose = convertView.findViewById(R.id.iv_close);
+        TextView okayBtn = convertView.findViewById(R.id.okayBtn);
+        okayBtn.setOnClickListener(v -> {
+            alertDialog.dismiss();
+           ReplaceFragmentUtils.gotoLeadListFragment(activity);
+
+        });
+        showErrorTT.setText(msg);
+        alertDialog.setView(convertView);
+        alertDialog.setCancelable(false);
+        alertDialog.show();
+    }
+
 }

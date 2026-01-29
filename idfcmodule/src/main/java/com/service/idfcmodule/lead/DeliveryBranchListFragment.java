@@ -124,7 +124,11 @@ public class DeliveryBranchListFragment extends Fragment {
 
         networkStatus = NetworkUtils.getConnectivityStatusString(context);
 
-        getBranchList(leadId);
+        if (networkStatus.equalsIgnoreCase("Connected")) {
+            getBranchList(leadId);
+        } else {
+            MyErrorDialog.nonFinishErrorDialog(context, networkStatus);
+        }
 
         clickEvents();
 
@@ -135,11 +139,14 @@ public class DeliveryBranchListFragment extends Fragment {
     private void clickEvents() {
 
         binding.leadTopLy.imgBack.setOnClickListener(v -> {
-         //   activity.onBackPressed();
+            //   activity.onBackPressed();
 
-            Bundle bundle = new Bundle();
-            bundle.putString(MyConstantKey.BANK_ID,LeadListFragment.bankId);
-            ReplaceFragmentUtils.replaceFragment(new LeadListFragment(), bundle, (AppCompatActivity) activity);
+//            Bundle bundle = new Bundle();
+//            bundle.putString(MyConstantKey.BANK_ID, LeadListFragment.bankId);
+//            bundle.putString(MyConstantKey.SCHEDULER, LeadListFragment.schedulerPermission);
+//            bundle.putString(MyConstantKey.COUNTERFEIT, LeadListFragment.counterfeitPermission);
+//            ReplaceFragmentUtils.replaceFragment(new LeadListFragment(), bundle, (AppCompatActivity) activity);
+            ReplaceFragmentUtils.gotoLeadListFragment(activity);
 
         });
 
@@ -196,9 +203,8 @@ public class DeliveryBranchListFragment extends Fragment {
                 strBranchId = branchId;
                 strBranchName = branchName;
 
-              showConfirmDialog(strBranchName);
+                showConfirmDialog(strBranchName);
                 ConverterUtils.hideKeyboard(activity);
-
 
             }
         });
@@ -206,7 +212,7 @@ public class DeliveryBranchListFragment extends Fragment {
     }
 
     @SuppressLint("SetTextI18n")
-    private void showConfirmDialog( String branchName) {
+    private void showConfirmDialog(String branchName) {
 
         androidx.appcompat.app.AlertDialog alertDialog = new androidx.appcompat.app.AlertDialog.Builder(context).create();
         LayoutInflater inflater = LayoutInflater.from(context);
@@ -219,7 +225,7 @@ public class DeliveryBranchListFragment extends Fragment {
 
         TextView tvYes = convertView.findViewById(R.id.tvYes);
 
-        textHeading.setText("Do you want to submit on " + branchName );
+        textHeading.setText("Do you want to submit on " + branchName);
 
         tvCancel.setOnClickListener(v -> alertDialog.dismiss());
 
@@ -235,7 +241,6 @@ public class DeliveryBranchListFragment extends Fragment {
             } else {
                 MyErrorDialog.nonFinishErrorDialog(context, networkStatus);
             }
-
 
 
         });
@@ -312,9 +317,9 @@ public class DeliveryBranchListFragment extends Fragment {
 
         AlertDialog pDialog = MyProgressDialog.createAlertDialogDsb(context);
 
-        String geoCode = latitude+","+longitude;
+        String geoCode = latitude + "," + longitude;
 
-        RetrofitClient.getInstance().getApi().submitBranch(leadId, retailerId, strBranchId,geoCode)
+        RetrofitClient.getInstance().getApi().submitBranch(leadId, retailerId, strBranchId, geoCode)
                 .enqueue(new Callback<JsonObject>() {
                     @SuppressLint("SetTextI18n")
                     @Override
@@ -331,6 +336,7 @@ public class DeliveryBranchListFragment extends Fragment {
                                     JSONObject dataObject = responseObject.getJSONObject("data");
                                     String mobile = dataObject.optString("mobile");
                                     String branch_name = dataObject.optString("branch_name");
+                                    String branch_code = dataObject.optString("branch_code");
                                     String ifsc_code = dataObject.optString("ifsc_code");
                                     String job_type = dataObject.optString("job_type");
                                     String jobSubType = dataObject.optString("job_subtype");
@@ -340,6 +346,7 @@ public class DeliveryBranchListFragment extends Fragment {
                                     Bundle bundle = new Bundle();
                                     bundle.putString(MyConstantKey.MOBILE_NO, mobile);
                                     bundle.putString(MyConstantKey.BRANCH_NAME, branch_name);
+                                    bundle.putString(MyConstantKey.BRANCH_CODE, branch_code);
                                     bundle.putString(MyConstantKey.IFSC_CODE, ifsc_code);
                                     bundle.putString(MyConstantKey.JOB_TYPE, job_type);
                                     bundle.putString(MyConstantKey.JOB_SUBTYPE, jobSubType);
@@ -401,8 +408,7 @@ public class DeliveryBranchListFragment extends Fragment {
 
         if (checkLocationPermission()) {
             getLocationLatLang();
-        }
-        else {
+        } else {
             Snackbar.make(binding.mainLayout, "Please allow location permission", Snackbar.LENGTH_LONG).show();
         }
     }
@@ -496,20 +502,18 @@ public class DeliveryBranchListFragment extends Fragment {
                 if (latitude.equalsIgnoreCase("") || longitude.equalsIgnoreCase("") || latitude.equalsIgnoreCase("0.0") || longitude.equalsIgnoreCase("0.0")) {
                     checkPermissionAndGetLocation();
                 } else {
-                    if (whichButtonClicked.equalsIgnoreCase("submit")){
+                    if (whichButtonClicked.equalsIgnoreCase("submit")) {
 
                         submitBranch(leadId);
 
-                    }
-                    else{
+                    } else {
                         Snackbar.make(binding.mainLayout, "Other button clicked", Snackbar.LENGTH_LONG).show();
                     }
 
                 }
 
             }
-        }
-        else {
+        } else {
             OnGPS();
         }
     }

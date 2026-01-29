@@ -45,6 +45,7 @@
                 android:layout_height="wrap_content"
                 android:text="Look into Camera and Hold Still"
                 android:textSize="14sp"
+                android:textColor="@color/black"
                 android:fontFamily="@font/montserrat_regular"
                 android:gravity="center"/>
 

@@ -58,6 +58,7 @@ public class IdfcMainActivity extends AppCompatActivity {
     public static String longitude = "";
     public static String loginType = "";
     public static String appVersion = "";
+    public static String cra = "";
 
     String networkStatus = "";
 
@@ -118,6 +119,7 @@ public class IdfcMainActivity extends AppCompatActivity {
         longitude = getIntent().getStringExtra(MyConstantKey.LONGITUDE);
         loginType = getIntent().getStringExtra(MyConstantKey.LOGIN_TYPE);
         appVersion = getIntent().getStringExtra(MyConstantKey.RELIPAY_APP_VERSION);
+        cra = getIntent().getStringExtra(MyConstantKey.CRA);
 
     }
 

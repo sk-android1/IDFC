@@ -183,7 +183,7 @@ public class LocationHelper {
     private void showGPSDialog() {
         AlertDialog alertDialog = new AlertDialog.Builder(context).create();
         View convertView = LayoutInflater.from(context).inflate(R.layout.dsb_device_not_connected, null);
-        alertDialog.getWindow().setBackgroundDrawableResource(R.drawable.white_back);
+        alertDialog.getWindow().setBackgroundDrawableResource(R.drawable.dsb_white_back);
         alertDialog.setCancelable(false);
         alertDialog.setView(convertView);
         alertDialog.show();

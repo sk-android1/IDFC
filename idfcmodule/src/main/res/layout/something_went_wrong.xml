@@ -34,6 +34,7 @@
         android:layout_height="wrap_content"
         android:layout_marginVertical="@dimen/_10dp"
         android:text="There seems to be an issue fetching details. Please try again."
+        android:textColor="@color/black"
         android:layout_marginHorizontal="@dimen/_45dp"
         android:textSize="@dimen/_14sp"
         android:fontFamily="@font/montserrat_regular"

@@ -133,13 +133,14 @@ public class CloseSrAcceptanceFragment extends Fragment {
         binding.leadTopLy.custReqLy.setVisibility(View.GONE);
 
         if (getArguments() != null) {
+
             jobSubtype = getArguments().getString(MyConstantKey.JOB_SUBTYPE, "");
             leadId = getArguments().getString(MyConstantKey.LEAD_ID, "");
             srNo = getArguments().getString(MyConstantKey.SR_NO, "");
             timer = getArguments().getString(MyConstantKey.TIMER, "");
             customerName = getArguments().getString(MyConstantKey.CUSTOMER_NAME, "");
-        }
 
+        }
 
         binding.tvAcceptance.setText("SR No. " + srNo);
 
@@ -156,6 +157,7 @@ public class CloseSrAcceptanceFragment extends Fragment {
         timeLeftInMillis = Long.parseLong(timer);
 
         startTimer();
+
 //        }
 
         networkStatus = NetworkUtils.getConnectivityStatusString(context);
@@ -172,9 +174,13 @@ public class CloseSrAcceptanceFragment extends Fragment {
             // activity.onBackPressed();
             //  requireActivity().finish();
 
-            Bundle bundle = new Bundle();
-            bundle.putString(MyConstantKey.BANK_ID,LeadListFragment.bankId);
-            ReplaceFragmentUtils.replaceFragment(new LeadListFragment(), bundle, (AppCompatActivity) activity);
+//            Bundle bundle = new Bundle();
+//            bundle.putString(MyConstantKey.BANK_ID, LeadListFragment.bankId);
+//            bundle.putString(MyConstantKey.SCHEDULER, LeadListFragment.schedulerPermission);
+//            bundle.putString(MyConstantKey.COUNTERFEIT, LeadListFragment.counterfeitPermission);
+//            ReplaceFragmentUtils.replaceFragment(new LeadListFragment(), bundle, (AppCompatActivity) activity);
+
+            ReplaceFragmentUtils.gotoLeadListFragment(activity);
 
         });
 
@@ -207,7 +213,6 @@ public class CloseSrAcceptanceFragment extends Fragment {
             } else {
                 MyErrorDialog.nonFinishErrorDialog(context, networkStatus);
             }
-
 
         });
 
@@ -257,7 +262,7 @@ public class CloseSrAcceptanceFragment extends Fragment {
                                     MyErrorDialog.nonFinishErrorDialog(context, errorResponse.getMessage());
 
                                 } catch (IOException e) {
-                                    throw new RuntimeException(e);
+                                    MyErrorDialog.somethingWentWrongDialog(getActivity());
                                 }
 
                             } else {
@@ -452,7 +457,7 @@ public class CloseSrAcceptanceFragment extends Fragment {
                                     BadRequestHandle errorResponse = new Gson().fromJson(errorBody, BadRequestHandle.class);
                                     MyErrorDialog.nonFinishErrorDialog(context, errorResponse.getMessage());
                                 } catch (IOException e) {
-                                    throw new RuntimeException(e);
+                                    MyErrorDialog.somethingWentWrongDialog(getActivity());
                                 }
 
                             } else {
@@ -513,7 +518,7 @@ public class CloseSrAcceptanceFragment extends Fragment {
                                     BadRequestHandle errorResponse = new Gson().fromJson(errorBody, BadRequestHandle.class);
                                     MyErrorDialog.nonFinishErrorDialog(context, errorResponse.getMessage());
                                 } catch (IOException e) {
-                                    throw new RuntimeException(e);
+                                    MyErrorDialog.somethingWentWrongDialog(getActivity());
                                 }
 
                             } else {
@@ -684,7 +689,7 @@ public class CloseSrAcceptanceFragment extends Fragment {
                     } else if (whichButtonClicked.equalsIgnoreCase("uploadReceipt")) {
                         uploadImage();
                     } else if (whichButtonClicked.equalsIgnoreCase("cancelRequest")) {
-                        getRemarkList(context, activity, leadId, retailerId, latitude, longitude);
+                        getRemarkList(context, activity,binding.mainLayout, leadId, retailerId, latitude, longitude);
                     } else {
                         Snackbar.make(binding.mainLayout, "Other button clicked", Snackbar.LENGTH_LONG).show();
                     }

@@ -6,8 +6,8 @@
     android:background="@color/white"
     android:textColor="@color/black"
     android:paddingHorizontal="5dp"
-    android:paddingVertical="10dp"
-    android:textSize="14sp"
+    android:paddingVertical="15dp"
+    android:textSize="15sp"
     android:ellipsize="none"
     android:maxLines="2"
     />

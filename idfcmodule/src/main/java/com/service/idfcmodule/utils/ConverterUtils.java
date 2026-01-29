@@ -118,4 +118,9 @@ public class ConverterUtils {
 
     }
 
+    public static boolean isValidRupeeSerial(String input) {
+        String regex = "^[A-Z]{1,3}\\s?[0-9]{6}$";
+        return input.matches(regex);
+    }
+
 }

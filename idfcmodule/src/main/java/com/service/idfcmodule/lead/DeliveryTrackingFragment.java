@@ -61,6 +61,8 @@ import com.service.idfcmodule.web_services.RetrofitClient;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.util.ArrayList;
+
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
@@ -76,7 +78,7 @@ public class DeliveryTrackingFragment extends Fragment {
 
     String mobileNo = "", leadId = "", srNo = "";
 
-    String delivery = "", branchName = "", ifscCode = "", jobSubType = "", jobType = "", dropAddress = "",customerName = "";
+    String delivery = "", branchName = "", branchCode = "", ifscCode = "", jobSubType = "", jobType = "", dropAddress = "", customerName = "";
 
     // for location
     private Location currentLocation;
@@ -110,6 +112,7 @@ public class DeliveryTrackingFragment extends Fragment {
 
             delivery = getArguments().getString(MyConstantKey.DELIVERY, "");
             branchName = getArguments().getString(MyConstantKey.BRANCH_NAME, "");
+            branchCode = getArguments().getString(MyConstantKey.BRANCH_CODE, "");
             ifscCode = getArguments().getString(MyConstantKey.IFSC_CODE, "");
             jobType = getArguments().getString(MyConstantKey.JOB_TYPE, "");
             jobSubType = getArguments().getString(MyConstantKey.JOB_SUBTYPE, "");
@@ -124,11 +127,18 @@ public class DeliveryTrackingFragment extends Fragment {
 
         binding.tvDelivery.setText(delivery);
         binding.tvBranchName.setText(branchName);
+        binding.tvBranchCode.setText("Branch Code : " + branchCode);
         binding.tvIfsc.setText(ifscCode);
         binding.tvJobType.setText(ConverterUtils.capitaliseString(jobSubType) + " " + ConverterUtils.capitaliseString(jobType));
         binding.tvDropAddress.setText(dropAddress);
 
         binding.tvDropTime.setText(ConverterUtils.currentDate());
+
+        if (LeadListFragment.bankId.equalsIgnoreCase("12")) {
+            binding.imgBankIcon.setImageResource(R.drawable.idfc_image);
+        } else if (LeadListFragment.bankId.equalsIgnoreCase("13")) {
+            binding.imgBankIcon.setImageResource(R.drawable.au_small_bank);
+        }
 
         networkStatus = NetworkUtils.getConnectivityStatusString(context);
 
@@ -141,12 +151,14 @@ public class DeliveryTrackingFragment extends Fragment {
     private void clickEvents() {
 
         binding.leadTopLy.imgBack.setOnClickListener(v -> {
+
             Bundle bundle = new Bundle();
             bundle.putString(MyConstantKey.LEAD_ID, leadId);
             bundle.putString(MyConstantKey.SR_NO, srNo);
+            bundle.putString(MyConstantKey.CUSTOMER_NAME, customerName);
 
             ReplaceFragmentUtils.replaceFragment(new DeliveryBranchListFragment(), bundle, (AppCompatActivity) activity);
-          //  activity.onBackPressed();
+            //  activity.onBackPressed();
         });
 
         binding.imgCall.setOnClickListener(v -> {
@@ -159,9 +171,35 @@ public class DeliveryTrackingFragment extends Fragment {
             NetworkUtils.addressToMap(dropAddress, context);
         });
 
-        binding.tvCloseSr.setOnClickListener(v -> {
+        binding.tvReachedAtBranch.setOnClickListener(v -> {
+            showConfirmDialog();
+        });
 
-            whichButtonClicked = "closeSr";
+    }
+
+    @SuppressLint("SetTextI18n")
+    private void showConfirmDialog() {
+
+        androidx.appcompat.app.AlertDialog alertDialog = new androidx.appcompat.app.AlertDialog.Builder(context).create();
+        LayoutInflater inflater = LayoutInflater.from(context);
+        View convertView = inflater.inflate(R.layout.lead_confirm_dialog, null);
+        alertDialog.getWindow().setBackgroundDrawableResource(R.drawable.rounded_back);
+
+        TextView textHeading = convertView.findViewById(R.id.textHeading);
+        TextView textMessage = convertView.findViewById(R.id.textMessage);
+        TextView tvCancel = convertView.findViewById(R.id.tvCancel);
+
+        TextView tvYes = convertView.findViewById(R.id.tvYes);
+
+        textHeading.setText("Have you reached at the Branch?");
+        textMessage.setVisibility(View.VISIBLE);
+        textMessage.setText("Please confirm your branch details\n"+"\nBranch Name : " + branchName + "\nBranch Code : " + branchCode);
+
+        tvCancel.setOnClickListener(v -> alertDialog.dismiss());
+        tvYes.setOnClickListener(v -> {
+            alertDialog.dismiss();
+
+            whichButtonClicked = "reachedAtBranch";
 
             if (networkStatus.equalsIgnoreCase("Connected")) {
 
@@ -173,15 +211,19 @@ public class DeliveryTrackingFragment extends Fragment {
 
         });
 
+        alertDialog.setCancelable(false);
+        alertDialog.setView(convertView);
+
+        alertDialog.show();
     }
 
     private void closeSr(String leadId) {
 
         AlertDialog pDialog = MyProgressDialog.createAlertDialogDsb(context);
 
-        String geoCode = latitude+","+longitude;
+        String geoCode = latitude + "," + longitude;
 
-        RetrofitClient.getInstance().getApi().closeSr(leadId, retailerId,geoCode)
+        RetrofitClient.getInstance().getApi().closeSr(leadId, retailerId, geoCode)
                 .enqueue(new Callback<JsonObject>() {
                     @SuppressLint("SetTextI18n")
                     @Override
@@ -247,16 +289,13 @@ public class DeliveryTrackingFragment extends Fragment {
 //        }
     }
 
-
-
     ////////////////  for location
 
     public void checkPermissionAndGetLocation() {
 
         if (checkLocationPermission()) {
             getLocationLatLang();
-        }
-        else {
+        } else {
             Snackbar.make(binding.mainLayout, "Please allow location permission", Snackbar.LENGTH_LONG).show();
         }
     }
@@ -349,18 +388,16 @@ public class DeliveryTrackingFragment extends Fragment {
                 if (latitude.equalsIgnoreCase("") || longitude.equalsIgnoreCase("") || latitude.equalsIgnoreCase("0.0") || longitude.equalsIgnoreCase("0.0")) {
                     checkPermissionAndGetLocation();
                 } else {
-                    if (whichButtonClicked.equalsIgnoreCase("closeSr")) {
+                    if (whichButtonClicked.equalsIgnoreCase("reachedAtBranch")) {
                         closeSr(leadId);
-                    }
-                    else {
+                    } else {
                         Snackbar.make(binding.mainLayout, "Other button clicked", Snackbar.LENGTH_LONG).show();
                     }
 
                 }
 
             }
-        }
-        else {
+        } else {
             OnGPS();
         }
     }

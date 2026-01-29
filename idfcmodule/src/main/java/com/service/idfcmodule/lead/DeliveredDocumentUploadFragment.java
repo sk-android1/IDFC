@@ -6,6 +6,7 @@ import static com.service.idfcmodule.IdfcMainActivity.retailerId;
 
 import static com.service.idfcmodule.utils.CancelRequest.getRemarkList;
 import static com.service.idfcmodule.utils.ConverterUtils.removeFromJsonArray;
+import static com.service.idfcmodule.utils.MyErrorDialog.leadCancelErrorDialog;
 
 import android.Manifest;
 import android.annotation.SuppressLint;
@@ -129,7 +130,6 @@ public class DeliveredDocumentUploadFragment extends Fragment {
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-
     }
 
     @SuppressLint("SetTextI18n")
@@ -152,7 +152,7 @@ public class DeliveredDocumentUploadFragment extends Fragment {
             leadId = getArguments().getString(MyConstantKey.LEAD_ID, "");
             jobSubType = getArguments().getString(MyConstantKey.JOB_SUBTYPE, "");
             reAttempt = getArguments().getString(MyConstantKey.REATTEMPT, "0");
-            customerName = getArguments().getString(MyConstantKey.CUSTOMER_NAME, customerName);
+            customerName = getArguments().getString(MyConstantKey.CUSTOMER_NAME, "");
 
         }
 
@@ -191,17 +191,13 @@ public class DeliveredDocumentUploadFragment extends Fragment {
 
         binding.tvSubmit.setOnClickListener(v -> {
 
-
             whichButtonClicked = "submit";
 
             if (networkStatus.equalsIgnoreCase("Connected")) {
-
                 checkPermissionAndGetLocation();
-
             } else {
                 MyErrorDialog.nonFinishErrorDialog(context, networkStatus);
             }
-
 
         });
 
@@ -401,6 +397,7 @@ public class DeliveredDocumentUploadFragment extends Fragment {
                                     bundle.putString(MyConstantKey.JOB_SUBTYPE, jobSubType);
                                     bundle.putString(MyConstantKey.COUNT, count);
                                     bundle.putString(MyConstantKey.CUSTOMER_NAME, customerName);
+                                    bundle.putBoolean(MyConstantKey.ISSubmitToBranch, true);
                                     ReplaceFragmentUtils.replaceFragment(new CaseEnquiryFragment(), bundle, (AppCompatActivity) activity);
 
                                     pDialog.dismiss();
@@ -423,9 +420,21 @@ public class DeliveredDocumentUploadFragment extends Fragment {
                                     BadRequestHandle errorResponse = new Gson().fromJson(errorBody, BadRequestHandle.class);
                                     MyErrorDialog.nonFinishErrorDialog(context, errorResponse.getMessage());
                                 } catch (IOException e) {
-                                    throw new RuntimeException(e);
+                                    MyErrorDialog.somethingWentWrongDialog(getActivity());
                                 }
 
+                            }else if (response.code() == 401) {
+                                try {
+
+                                    String errorResponse = response.errorBody().string();
+                                    JSONObject responseObject = new JSONObject(errorResponse);
+                                    String message = responseObject.getString("message");
+                                    leadCancelErrorDialog(message, activity, context);
+
+
+                                } catch (Exception e) {
+                                    MyErrorDialog.somethingWentWrongDialog(activity);
+                                }
                             } else {
                                 MyErrorDialog.somethingWentWrongDialog(getActivity());
                             }
@@ -530,9 +539,21 @@ public class DeliveredDocumentUploadFragment extends Fragment {
                                     BadRequestHandle errorResponse = new Gson().fromJson(errorBody, BadRequestHandle.class);
                                     MyErrorDialog.nonFinishErrorDialog(context, errorResponse.getMessage());
                                 } catch (IOException e) {
-                                    throw new RuntimeException(e);
+                                    MyErrorDialog.somethingWentWrongDialog(getActivity());
                                 }
 
+                            }else if (response.code() == 401) {
+                                try {
+
+                                    String errorResponse = response.errorBody().string();
+                                    JSONObject responseObject = new JSONObject(errorResponse);
+                                    String message = responseObject.getString("message");
+                                    leadCancelErrorDialog(message, activity, context);
+
+
+                                } catch (Exception e) {
+                                    MyErrorDialog.somethingWentWrongDialog(activity);
+                                }
                             } else {
                                 MyErrorDialog.somethingWentWrongDialog(getActivity());
                             }
@@ -583,12 +604,9 @@ public class DeliveredDocumentUploadFragment extends Fragment {
 
                 uploadDeliveredDocument(leadId);
 
-
             } else {
-                Toast.makeText(activity, "Please upload all Cheque", Toast.LENGTH_SHORT).show();
+                Toast.makeText(activity, "Please upload all Document", Toast.LENGTH_SHORT).show();
             }
-
-
 
     }
 
@@ -724,7 +742,7 @@ public class DeliveredDocumentUploadFragment extends Fragment {
                     if (whichButtonClicked.equalsIgnoreCase("submit")) {
                         submitDocument();
                     } else if (whichButtonClicked.equalsIgnoreCase("cancelRequest")) {
-                        getRemarkList(context, activity, leadId, retailerId, latitude, longitude);
+                        getRemarkList(context, activity,binding.mainLayout, leadId, retailerId, latitude, longitude);
                     } else {
                         Snackbar.make(binding.mainLayout, "Other button clicked", Snackbar.LENGTH_LONG).show();
                     }

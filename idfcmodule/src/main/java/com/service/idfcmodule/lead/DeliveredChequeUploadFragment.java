@@ -180,7 +180,7 @@ public class DeliveredChequeUploadFragment extends Fragment {
         });
 
         binding.tvCancelReq.setOnClickListener(view -> {
-            getRemarkList(context, activity, leadId, retailerId,"","");
+            getRemarkList(context, activity,binding.mainLayout, leadId, retailerId,"","");
         });
 
     }
@@ -564,7 +564,7 @@ public class DeliveredChequeUploadFragment extends Fragment {
                                     BadRequestHandle errorResponse = new Gson().fromJson(errorBody, BadRequestHandle.class);
                                     MyErrorDialog.nonFinishErrorDialog(context, errorResponse.getMessage());
                                 } catch (IOException e) {
-                                    throw new RuntimeException(e);
+                                    MyErrorDialog.somethingWentWrongDialog(getActivity());
                                 }
 
                             } else {

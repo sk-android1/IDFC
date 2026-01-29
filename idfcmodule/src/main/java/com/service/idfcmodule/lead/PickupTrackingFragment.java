@@ -5,13 +5,16 @@ import static android.os.Looper.getMainLooper;
 import static com.service.idfcmodule.IdfcMainActivity.retailerId;
 import static com.service.idfcmodule.utils.CancelRequest.getRemarkList;
 
+
 import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.app.Dialog;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.location.Geocoder;
@@ -23,11 +26,18 @@ import android.os.Handler;
 import android.os.ResultReceiver;
 import android.provider.Settings;
 import android.util.Log;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ArrayAdapter;
+import android.widget.AutoCompleteTextView;
 import android.widget.Button;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.ListView;
+import android.widget.RadioButton;
+import android.widget.RadioGroup;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -65,10 +75,12 @@ import com.service.idfcmodule.utils.NetworkUtils;
 import com.service.idfcmodule.utils.ReplaceFragmentUtils;
 import com.service.idfcmodule.web_services.RetrofitClient;
 
+import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.IOException;
+import java.util.ArrayList;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -90,7 +102,7 @@ public class PickupTrackingFragment extends Fragment {
 
     String mobile = "", customerName = "";
 
-    String job_type, jobSubType, delivery, pickup_address, pickup_time, qrVerify, stage;
+    String job_type, jobSubType,requestType, delivery, pickup_address, pickup_time, qrVerify, reschedule, stage;
 
     // for location
     private Location currentLocation;
@@ -100,6 +112,15 @@ public class PickupTrackingFragment extends Fragment {
     ///////////////
 
     String whichButtonClicked = "";
+
+    //  reschedule lead
+
+    String selectedRemarks, selectedPreferredTime;
+    String selectedDate;
+    ArrayList<String> preferredTimeList;
+    String isCallingToCustomer = "";
+
+////
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -130,6 +151,7 @@ public class PickupTrackingFragment extends Fragment {
 
             job_type = getArguments().getString(MyConstantKey.JOB_TYPE, "");
             jobSubType = getArguments().getString(MyConstantKey.JOB_SUBTYPE, "");
+            requestType = getArguments().getString(MyConstantKey.REQUEST_TYPE, "");
             delivery = getArguments().getString(MyConstantKey.DELIVERY, "");
             pickup_address = getArguments().getString(MyConstantKey.PICKUP_ADDRESS, "");
             pickup_time = getArguments().getString(MyConstantKey.PICKUP_TIME, "");
@@ -139,16 +161,28 @@ public class PickupTrackingFragment extends Fragment {
             leadId = getArguments().getString(MyConstantKey.LEAD_ID, "");
 
             qrVerify = getArguments().getString(MyConstantKey.QRVERIFY, "");
+            reschedule = getArguments().getString(MyConstantKey.RESCHEDULE, "");
             stage = getArguments().getString(MyConstantKey.STAGE, "");
+            isCallingToCustomer = getArguments().getString(MyConstantKey.IS_CALLING, "");
 
         }
 
         binding.tvCustomerName.setText(customerName);
         binding.tvJobId.setText("SR - " + sr_no);
-        binding.tvJobType.setText(ConverterUtils.capitaliseString(jobSubType) + " " + ConverterUtils.capitaliseString(job_type));
+        if(requestType.equalsIgnoreCase("null")|| requestType.equalsIgnoreCase("")){
+            binding.tvJobType.setText(ConverterUtils.capitaliseString(jobSubType) + " " + ConverterUtils.capitaliseString(job_type));
+        }
+        else {
+            binding.tvJobType.setText(ConverterUtils.capitaliseString(jobSubType) + " " + ConverterUtils.capitaliseString(job_type)+"("+requestType+")");
+        }
+
         binding.tvDelivery.setText(delivery);
         binding.tvAPickupAddress.setText(pickup_address);
         binding.tvTime.setText(pickup_time);
+
+        if (LeadListFragment.schedulerPermission.equalsIgnoreCase("1") && !requestType.equalsIgnoreCase("beat")) {
+            binding.imgReschedule.setVisibility(View.VISIBLE);
+        }
 
         if (qrVerify.equalsIgnoreCase("0") && stage.equalsIgnoreCase("2")) {
             binding.tvReachedLocation.setVisibility(View.GONE);
@@ -191,9 +225,13 @@ public class PickupTrackingFragment extends Fragment {
             //   activity.onBackPressed();
             //  requireActivity().finish();
 
-            Bundle bundle = new Bundle();
-            bundle.putString(MyConstantKey.BANK_ID, LeadListFragment.bankId);
-            ReplaceFragmentUtils.replaceFragment(new LeadListFragment(), bundle, (AppCompatActivity) activity);
+//            Bundle bundle = new Bundle();
+//            bundle.putString(MyConstantKey.BANK_ID, LeadListFragment.bankId);
+//            bundle.putString(MyConstantKey.SCHEDULER, LeadListFragment.schedulerPermission);
+//            bundle.putString(MyConstantKey.COUNTERFEIT, LeadListFragment.counterfeitPermission);
+//            ReplaceFragmentUtils.replaceFragment(new LeadListFragment(), bundle, (AppCompatActivity) activity);
+
+            ReplaceFragmentUtils.gotoLeadListFragment(activity);
 
         });
 
@@ -204,6 +242,8 @@ public class PickupTrackingFragment extends Fragment {
             Intent intent = new Intent(Intent.ACTION_DIAL);
             intent.setData(Uri.parse("tel:" + mobile));
             startActivity(intent);
+
+            isCallingToCustomer = "1";
 
         });
 
@@ -253,7 +293,6 @@ public class PickupTrackingFragment extends Fragment {
 //                       reachedLocation();
 //                    }
 
-
             } else {
                 MyErrorDialog.nonFinishErrorDialog(context, networkStatus);
             }
@@ -263,9 +302,7 @@ public class PickupTrackingFragment extends Fragment {
             whichButtonClicked = "cancelRequest";
 
             if (networkStatus.equalsIgnoreCase("Connected")) {
-
                 checkPermissionAndGetLocation();
-
             } else {
                 MyErrorDialog.nonFinishErrorDialog(context, networkStatus);
             }
@@ -276,6 +313,21 @@ public class PickupTrackingFragment extends Fragment {
 //                } else {
 //                    getRemarkList(context, activity,leadId,retailerId,latitude,longitude);
 //                }
+
+        });
+
+        binding.imgReschedule.setOnClickListener(view -> {
+
+            if (reschedule.equalsIgnoreCase("0")) {
+               if (isCallingToCustomer.equalsIgnoreCase("1")) {
+                   getRescheduleRemark();
+               }
+               else {
+                   MyErrorDialog.nonFinishErrorDialog(context, getResources().getString(R.string.reschedule_after_call));
+               }
+            } else {
+                MyErrorDialog.nonFinishErrorDialog(context, getResources().getString(R.string.reschedule_message));
+            }
 
         });
 
@@ -315,8 +367,8 @@ public class PickupTrackingFragment extends Fragment {
 
                                 } else {
 
-                                    if (message.equalsIgnoreCase("Lead is not Allocated yet.") || message.equalsIgnoreCase("Lead is already Allocated") || message.equalsIgnoreCase("Lead is already cancelled.")) {
-                                        MyErrorDialog.activityFinishErrorDialog(context, activity, message);
+                                    if (message.equalsIgnoreCase("Lead is not Allocated yet.") || message.equalsIgnoreCase("Lead is already Allocated") || message.equalsIgnoreCase("Lead is not allocated to you") || message.equalsIgnoreCase("Lead is already cancelled.")|| message.equalsIgnoreCase("Lead has been cancelled") || message.equalsIgnoreCase("Lead has been cancelled.")) {
+                                        leadCancelErrorDialog(message);
                                     } else {
                                         MyErrorDialog.nonFinishErrorDialog(context, message);
                                     }
@@ -333,18 +385,30 @@ public class PickupTrackingFragment extends Fragment {
                             }
 
                         } else {
-                            if (response.code() == 400) {
+                            if (response.code() == 400 || response.code() == 500) {
                                 try {
                                     String errorBody = response.errorBody().string();
                                     BadRequestHandle errorResponse = new Gson().fromJson(errorBody, BadRequestHandle.class);
                                     MyErrorDialog.nonFinishErrorDialog(context, errorResponse.getMessage());
 
-                                } catch (IOException e) {
-                                    throw new RuntimeException(e);
+                                } catch (Exception e) {
+                                    MyErrorDialog.somethingWentWrongDialog(activity);
                                 }
 
-                            } else {
-                                MyErrorDialog.somethingWentWrongDialog(getActivity());
+                            } else if(response.code() == 401) {
+                                try {
+                                    String errorResponse = response.errorBody().string();
+                                    JSONObject responseObject = new JSONObject(errorResponse);
+                                    String message = responseObject.getString("message");
+                                    leadCancelErrorDialog(message);
+
+                                } catch (Exception e) {
+                                    MyErrorDialog.somethingWentWrongDialog(activity);
+                                }
+                            }
+
+                            else {
+                                MyErrorDialog.somethingWentWrongDialog(activity);
                             }
 
                             pDialog.dismiss();
@@ -399,9 +463,16 @@ public class PickupTrackingFragment extends Fragment {
 
                                     pDialog.dismiss();
 
-                                } else {
+                                }
 
-                                    MyErrorDialog.nonFinishErrorDialog(context, message);
+                                else {
+
+                                    if (message.equalsIgnoreCase("Lead is not Allocated yet.") || message.equalsIgnoreCase("Lead is already Allocated") || message.equalsIgnoreCase("Lead is not allocated to you") || message.equalsIgnoreCase("Lead is already cancelled.")|| message.equalsIgnoreCase("Lead has been cancelled") || message.equalsIgnoreCase("Lead has been cancelled.")) {
+                                        leadCancelErrorDialog(message);
+                                    } else {
+                                        MyErrorDialog.nonFinishErrorDialog(context, message);
+                                    }
+
                                     pDialog.dismiss();
 
                                 }
@@ -412,17 +483,30 @@ public class PickupTrackingFragment extends Fragment {
                             }
 
                         } else {
-                            if (response.code() == 400) {
+                            if (response.code() == 400 || response.code() == 500) {
                                 try {
                                     String errorBody = response.errorBody().string();
                                     BadRequestHandle errorResponse = new Gson().fromJson(errorBody, BadRequestHandle.class);
                                     MyErrorDialog.nonFinishErrorDialog(context, errorResponse.getMessage());
 
                                 } catch (IOException e) {
-                                    throw new RuntimeException(e);
+                                    MyErrorDialog.somethingWentWrongDialog(activity);
                                 }
 
-                            } else {
+                            } else if(response.code() == 401) {
+                                try {
+                                    String errorResponse = response.errorBody().string();
+                                    JSONObject responseObject = new JSONObject(errorResponse);
+                                    String message = responseObject.getString("message");
+
+                                    leadCancelErrorDialog(message);
+
+                                } catch (Exception e) {
+                                    MyErrorDialog.somethingWentWrongDialog(activity);
+                                }
+                            }
+
+                            else {
                                 MyErrorDialog.somethingWentWrongDialog(activity);
                             }
 
@@ -496,7 +580,7 @@ public class PickupTrackingFragment extends Fragment {
         AlertDialog pd = MyProgressDialog.createAlertDialogDsb(context);
         pd.show();
 
-        RetrofitClient.getInstance().getApi().verifyUserByUrl(url).enqueue(new Callback<JsonObject>() {
+        RetrofitClient.getInstance().getApi().verifyUserByUrl("DSB_APP", "017c91e3bo6b4219b4adab228332545d", url).enqueue(new Callback<JsonObject>() {
             @Override
             public void onResponse(@NonNull Call<JsonObject> call, @NonNull Response<JsonObject> response) {
 
@@ -627,6 +711,370 @@ public class PickupTrackingFragment extends Fragment {
 
     }
 
+    ///////////  reschedule
+
+    @SuppressLint("SetTextI18n")
+    public void getRescheduleRemark() {
+        AlertDialog pDialog = MyProgressDialog.createAlertDialogDsb(context);
+
+        String geoCode = latitude + "," + longitude;
+
+        RetrofitClient.getInstance().getApi().getRescheduleRemark(retailerId, geoCode).enqueue(new Callback<JsonObject>() {
+            @Override
+            public void onResponse(@NonNull Call<JsonObject> call, @NonNull Response<JsonObject> response) {
+                if (response.isSuccessful()) {
+                    try {
+                        JSONObject responseObject = new JSONObject(String.valueOf(response.body()));
+                        String statusCode = responseObject.getString("statuscode");
+                        String message = responseObject.getString("message");
+
+                        if (statusCode.equalsIgnoreCase("200")) {
+
+                            JSONArray dataArray = responseObject.getJSONArray("data");
+
+                            ArrayList<String> remarkList = new ArrayList<>();
+
+                            for (int i = 0; i < dataArray.length(); i++) {
+                                String proofType = dataArray.getString(i);
+                                remarkList.add(proofType);
+                            }
+
+                            showRescheduleDialog(remarkList);
+                            pDialog.dismiss();
+
+                        } else {
+                            MyErrorDialog.nonFinishErrorDialog(context, message);
+                            pDialog.dismiss();
+                        }
+
+                    } catch (JSONException e) {
+                        MyErrorDialog.somethingWentWrongDialog(activity);
+                        pDialog.dismiss();
+                    }
+                } else {
+                    MyErrorDialog.somethingWentWrongDialog(activity);
+                    pDialog.dismiss();
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<JsonObject> call, @NonNull Throwable t) {
+                MyErrorDialog.somethingWentWrongDialog(activity);
+                pDialog.dismiss();
+            }
+        });
+
+    }
+
+    public void getRescheduleTime() {
+        AlertDialog pDialog = MyProgressDialog.createAlertDialogDsb(context);
+
+        String geoCode = latitude + "," + longitude;
+
+        preferredTimeList.clear();
+
+        RetrofitClient.getInstance().getApi().getRescheduleTime(retailerId, jobSubType, geoCode).enqueue(new Callback<JsonObject>() {
+            @Override
+            public void onResponse(@NonNull Call<JsonObject> call, @NonNull Response<JsonObject> response) {
+                if (response.isSuccessful()) {
+                    try {
+                        JSONObject responseObject = new JSONObject(String.valueOf(response.body()));
+                        String statusCode = responseObject.getString("statuscode");
+                        String message = responseObject.getString("message");
+
+                        if (statusCode.equalsIgnoreCase("200")) {
+
+                            JSONArray dataArray = responseObject.getJSONArray("data");
+
+                            for (int i = 0; i < dataArray.length(); i++) {
+                                String proofType = dataArray.getString(i);
+                                preferredTimeList.add(proofType);
+                            }
+
+                            pDialog.dismiss();
+
+                        } else {
+                            MyErrorDialog.nonFinishErrorDialog(context, message);
+                            pDialog.dismiss();
+                        }
+
+                    } catch (JSONException e) {
+                        MyErrorDialog.somethingWentWrongDialog(activity);
+                        pDialog.dismiss();
+                    }
+                } else {
+                    MyErrorDialog.somethingWentWrongDialog(activity);
+                    pDialog.dismiss();
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<JsonObject> call, @NonNull Throwable t) {
+                MyErrorDialog.somethingWentWrongDialog(activity);
+                pDialog.dismiss();
+            }
+        });
+
+    }
+
+    private void showRescheduleDialog(ArrayList<String> list) {
+
+        selectedDate = "Today";
+        preferredTimeList = new ArrayList<>();
+
+
+//        LocalDate today = LocalDate.now();
+//        LocalDate nextDate = today.plusDays(1);
+
+        androidx.appcompat.app.AlertDialog alertDialog = new androidx.appcompat.app.AlertDialog.Builder(context).create();
+        LayoutInflater inflater = LayoutInflater.from(context);
+        View convertView = inflater.inflate(R.layout.dsb_reschedule_dialog, null);
+        alertDialog.getWindow().setBackgroundDrawableResource(R.drawable.rounded_back);
+
+        alertDialog.setCancelable(false);
+        alertDialog.setView(convertView);
+
+        alertDialog.show();
+
+        ImageView imgClose = convertView.findViewById(R.id.imgClose);
+        LinearLayout timeLy = convertView.findViewById(R.id.selectTimeLy);
+        AutoCompleteTextView autoTime = convertView.findViewById(R.id.auto_time);
+        AutoCompleteTextView autoRemarks = convertView.findViewById(R.id.auto_remark);
+        TextView tvSubmit = convertView.findViewById(R.id.tvSubmit);
+
+        RadioGroup rbGroup = convertView.findViewById(R.id.rbGroup);
+        RadioButton rbToday = convertView.findViewById(R.id.rbToday);
+        RadioButton rbTomorrow = convertView.findViewById(R.id.rbTomorrow);
+
+        // Toast.makeText(context, selectedDate, Toast.LENGTH_SHORT).show();
+        timeLy.setVisibility(View.VISIBLE);
+        getRescheduleTime();
+
+        ColorStateList colorStateList = new ColorStateList(
+                new int[][]{
+                        new int[]{android.R.attr.state_checked},
+                        new int[]{-android.R.attr.state_checked}
+                },
+                new int[]{
+                        ContextCompat.getColor(context, R.color.sky_blue),
+                        ContextCompat.getColor(context, R.color.grey_idfc)
+                }
+        );
+
+        rbToday.setButtonTintList(colorStateList);
+        rbTomorrow.setButtonTintList(colorStateList);
+
+        rbGroup.setOnCheckedChangeListener(new RadioGroup.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(RadioGroup radioGroup, int i) {
+                RadioButton rb = convertView.findViewById(i);
+                selectedDate = rb.getText().toString();
+                //    Toast.makeText(context, selectedDate, Toast.LENGTH_SHORT).show();
+                autoTime.setText("");
+                if (selectedDate.equalsIgnoreCase("today")) {
+                    getRescheduleTime();
+                    timeLy.setVisibility(View.VISIBLE);
+                } else {
+                    timeLy.setVisibility(View.GONE);
+
+
+                }
+            }
+        });
+
+        imgClose.setOnClickListener(view -> {
+            alertDialog.dismiss();
+        });
+
+        autoTime.setOnClickListener(view -> {
+            autoTime.setError(null);           // remove error icon when show
+
+            if (!preferredTimeList.isEmpty()) {
+                openBottomSheet(preferredTimeList, autoTime, "Select Preferred Time");
+            } else {
+                MyErrorDialog.nonFinishErrorDialog(context,"No timeslots available for today.\nPlease reschedule for Next Day.");
+            }
+
+        });
+
+        autoRemarks.setOnClickListener(view -> {
+            autoRemarks.setError(null);          // remove error icon when show
+
+            openBottomSheet(list, autoRemarks, "Select Remark");
+        });
+
+        tvSubmit.setOnClickListener(view -> {
+            selectedRemarks = autoRemarks.getText().toString();
+            selectedPreferredTime = autoTime.getText().toString();
+            if (selectedDate.equalsIgnoreCase("Today")) {
+                if (!selectedPreferredTime.isEmpty()) {
+                    if (!selectedRemarks.isEmpty()) {
+                        alertDialog.dismiss();
+                        whichButtonClicked = "reschedule";
+
+                        checkPermissionAndGetLocation();
+
+                    } else {
+                        autoRemarks.setError("Required");
+                    }
+                } else {
+                    autoTime.setError("Required");
+                }
+
+            } else {
+                if (!selectedRemarks.isEmpty()) {
+                    alertDialog.dismiss();
+                    whichButtonClicked = "reschedule";
+
+                    checkPermissionAndGetLocation();
+
+                } else {
+                    autoRemarks.setError("Required");
+                }
+            }
+
+        });
+
+    }
+
+    private void openBottomSheet(ArrayList<String> list, AutoCompleteTextView autoTv, String listType) {
+        Dialog dialog = new Dialog(context);
+        //  BottomSheetDialog dialog = new BottomSheetDialog(context);
+        View view = activity.getLayoutInflater().inflate(R.layout.autocomplete_dropdown, null);
+        dialog.setContentView(view);
+
+        ListView listView = view.findViewById(R.id.listView);
+        TextView tv = view.findViewById(R.id.tvSelect);
+        ImageView imgClose = view.findViewById(R.id.imgClose);
+
+        imgClose.setOnClickListener(view1 -> {
+            dialog.dismiss();
+        });
+
+        tv.setText(listType);
+
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(context, R.layout.remarks_item, R.id.tv_item, list);
+        listView.setAdapter(adapter);
+
+        listView.setOnItemClickListener((parent, item, position, id) -> {
+
+            autoTv.setText(list.get(position));
+            dialog.dismiss();
+        });
+
+        dialog.getWindow().setBackgroundDrawableResource(R.drawable.dsb_white_back);
+        dialog.getWindow().setGravity(Gravity.BOTTOM);
+        dialog.getWindow().setWindowAnimations(R.style.DsbDialogAnimation);
+        dialog.getWindow().setLayout(ViewGroup.LayoutParams.MATCH_PARENT, (int) (context.getResources().getDisplayMetrics().heightPixels * 0.5));
+
+        dialog.show();
+    }
+
+    private void rescheduleLead() {
+
+        AlertDialog pDialog = MyProgressDialog.createAlertDialogDsb(context);
+
+        String geoCode = latitude + "," + longitude;
+
+        RetrofitClient.getInstance().getApi().rescheduleLead(leadId, retailerId, selectedPreferredTime, selectedDate, selectedRemarks, geoCode)
+                .enqueue(new Callback<JsonObject>() {
+                    @SuppressLint("SetTextI18n")
+                    @Override
+                    public void onResponse(@NonNull Call<JsonObject> call, @NonNull Response<JsonObject> response) {
+                        if (response.isSuccessful()) {
+                            try {
+                                JSONObject responseObject = new JSONObject(String.valueOf(response.body()));
+                                boolean status = responseObject.getBoolean("status");
+                                String message = responseObject.getString("message");
+                                int statusCode = responseObject.getInt("statuscode");
+
+                                if (statusCode == 200) {
+                                    Snackbar.make(binding.mainLayout, message, Snackbar.LENGTH_LONG).show();
+
+                                    Bundle bundle = new Bundle();
+                                    bundle.putString(MyConstantKey.BANK_ID, LeadListFragment.bankId);
+                                    bundle.putString(MyConstantKey.SCHEDULER, LeadListFragment.schedulerPermission);
+                                    bundle.putString(MyConstantKey.COUNTERFEIT, LeadListFragment.counterfeitPermission);
+                                    ReplaceFragmentUtils.replaceFragment(new LeadListFragment(), bundle, (AppCompatActivity) activity);
+
+                                    pDialog.dismiss();
+
+                                }  else {
+                                    if (message.equalsIgnoreCase("Lead is not Allocated yet.") || message.equalsIgnoreCase("Lead is not allocated to you") || message.equalsIgnoreCase("Lead is already Allocated") || message.equalsIgnoreCase("Lead is already cancelled.")|| message.equalsIgnoreCase("Lead has been cancelled")|| message.equalsIgnoreCase("Lead has been cancelled.")) {
+                                       leadCancelErrorDialog(message);
+                                    } else {
+                                        MyErrorDialog.nonFinishErrorDialog(context, message);
+                                    }
+
+                                    pDialog.dismiss();
+                                }
+
+                            } catch (JSONException e) {
+                                MyErrorDialog.somethingWentWrongDialog(activity);
+                                pDialog.dismiss();
+                            }
+
+                        } else {
+                            if (response.code() == 400 || response.code() == 500) {
+                                try {
+                                    String errorBody = response.errorBody().string();
+                                    BadRequestHandle errorResponse = new Gson().fromJson(errorBody, BadRequestHandle.class);
+                                    MyErrorDialog.nonFinishErrorDialog(context, errorResponse.getMessage());
+
+                                } catch (IOException e) {
+                                    MyErrorDialog.somethingWentWrongDialog(activity);
+                                }
+
+                            } else if(response.code() == 401) {
+                                try {
+                                    String errorResponse = response.errorBody().string();
+                                    JSONObject responseObject = new JSONObject(errorResponse);
+                                    String message = responseObject.getString("message");
+                                    leadCancelErrorDialog(message);
+
+                                } catch (Exception e) {
+                                    MyErrorDialog.somethingWentWrongDialog(activity);
+                                }
+                            }
+
+                            else {
+                                MyErrorDialog.somethingWentWrongDialog(activity);
+                            }
+
+                            pDialog.dismiss();
+
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(@NonNull Call<JsonObject> call, @NonNull Throwable t) {
+                        MyErrorDialog.somethingWentWrongDialog(activity);
+                        pDialog.dismiss();
+                    }
+                });
+
+    }
+
+    ///////// reschedule
+
+    public void leadCancelErrorDialog(String msg) {
+        AlertDialog alertDialog = new AlertDialog.Builder(context).create();
+        LayoutInflater inflater = LayoutInflater.from(context);
+        View convertView = inflater.inflate(R.layout.error_view, null);
+        alertDialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+        TextView showErrorTT = convertView.findViewById(R.id.showErrorTT);
+        ImageView ivClose = convertView.findViewById(R.id.iv_close);
+        TextView okayBtn = convertView.findViewById(R.id.okayBtn);
+        okayBtn.setOnClickListener(v -> {
+            alertDialog.dismiss();
+            ReplaceFragmentUtils.gotoLeadListFragment(activity);
+        });
+        showErrorTT.setText(msg);
+        alertDialog.setView(convertView);
+        alertDialog.setCancelable(false);
+        alertDialog.show();
+    }
+
     @Override
     public void onResume() {
         super.onResume();
@@ -754,7 +1202,9 @@ public class PickupTrackingFragment extends Fragment {
                     } else if (whichButtonClicked.equalsIgnoreCase("reachedLocation")) {
                         reachedLocation();
                     } else if (whichButtonClicked.equalsIgnoreCase("cancelRequest")) {
-                        getRemarkList(context, activity, leadId, retailerId, latitude, longitude);
+                        getRemarkList(context, activity,binding.mainLayout, leadId, retailerId, latitude, longitude);
+                    } else if (whichButtonClicked.equalsIgnoreCase("reschedule")) {
+                        rescheduleLead();
                     } else {
                         Snackbar.make(binding.mainLayout, "Other button clicked", Snackbar.LENGTH_LONG).show();
                     }

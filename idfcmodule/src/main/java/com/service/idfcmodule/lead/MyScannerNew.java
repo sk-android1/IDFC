@@ -106,6 +106,7 @@ public class MyScannerNew extends AppCompatActivity {
 //        } else {
 //            MyErrorDialog.nonFinishErrorDialog(context, networkStatus);
 //        }
+
         codeScanner = new CodeScanner(this, binding.scannerview);
 
         if (ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {

@@ -2,7 +2,10 @@ package com.service.idfcmodule.utils;
 
 public class MyConstantKey {
 
+    public static String SOURCE = "source";
     public static String BANK_ID = "bankId";
+    public static String SCHEDULER = "scheduler";
+    public static String COUNTERFEIT = "scheduler";
     public static String NAME = "name";
     public static String USER_NAME = "username";
     public static String MOBILE_NO = "phone";
@@ -16,6 +19,7 @@ public class MyConstantKey {
     public static String LATITUDE = "latitude";
     public static String LONGITUDE = "longitude";
     public static String LOGIN_TYPE = "loginType";
+    public static String CRA = "cra";
     public static String RELIPAY_APP_VERSION = "version";
 
     public static String RETAILER = "Retailer";
@@ -33,8 +37,10 @@ public class MyConstantKey {
     public static String CUSTOMER_NAME = "customer_name";
     public static String JOB_TYPE = "job_type";
     public static String JOB_SUBTYPE = "job_subtype";
+    public static String REQUEST_TYPE = "requestType";
     public static String DELIVERY = "delivery";
     public static String BRANCH_NAME = "branch_name";
+    public static String BRANCH_CODE = "branch_code";
     public static String IFSC_CODE = "ifsc_code";
     public static String PICKUP_ADDRESS = "pickup_address";
     public static String DROP_ADDRESS = "drop_address";
@@ -44,6 +50,9 @@ public class MyConstantKey {
     public static String REATTEMPT = "reAttempt";
     public static String TIMER = "timer";
     public static String QRVERIFY = "qrVerify";
+    public static String RESCHEDULE = "reschedule";
+    public static String IS_CALLING = "isCalling";
+    public static String ISSubmitToBranch = "isSubmitToBranch";
 
     public static String FULL_NAME = "fullName";
     public static String AADHAR_NO = "adharNo";

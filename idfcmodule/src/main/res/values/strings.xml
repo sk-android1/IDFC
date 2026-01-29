@@ -48,4 +48,8 @@
     Once the deposit slip is submitted, you can leave the bank premises.
 </string>
 
+    <string name="reschedule_message">A lead can be rescheduled only once.</string>
+    <string name="reschedule_after_call">Please consult with the customer before rescheduling.</string>
+    <string name="accept_after_call">Please consult with the customer before accepting.</string>
+
 </resources>

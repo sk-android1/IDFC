@@ -7,6 +7,7 @@ import static com.service.idfcmodule.IdfcMainActivity.retailerId;
 
 import static com.service.idfcmodule.utils.CancelRequest.getRemarkList;
 import static com.service.idfcmodule.utils.ConverterUtils.removeFromJsonArray;
+import static com.service.idfcmodule.utils.MyErrorDialog.leadCancelErrorDialog;
 
 import android.Manifest;
 import android.annotation.SuppressLint;
@@ -115,7 +116,7 @@ public class DeliveredChequeUploadFragmentNew2 extends Fragment {
     Activity activity;
     Context context;
 
-    String currentPhotoPath, networkStatus = "", count = "", amount = "", leadId = "", jobId = "", srNo = "", jobSubType = "",customerName = "", bankName, chequeNo, chequeAmt;
+    String currentPhotoPath, networkStatus = "", count = "", amount = "", leadId = "", jobId = "", srNo = "", jobSubType = "", customerName = "", bankName, chequeNo, chequeAmt;
     File filReceiptImage;
 
     MultipartBody.Part[] uploadImagesArr, uploadBankNameArr, uploadChqNoArr, uploadChqAmtArr;
@@ -162,7 +163,7 @@ public class DeliveredChequeUploadFragmentNew2 extends Fragment {
             leadId = getArguments().getString(MyConstantKey.LEAD_ID, "");
             jobSubType = getArguments().getString(MyConstantKey.JOB_SUBTYPE, "");
             reAttempt = getArguments().getString(MyConstantKey.REATTEMPT, "0");
-            customerName = getArguments().getString(MyConstantKey.CUSTOMER_NAME, "0");
+            customerName = getArguments().getString(MyConstantKey.CUSTOMER_NAME, "");
 
         }
 
@@ -170,7 +171,7 @@ public class DeliveredChequeUploadFragmentNew2 extends Fragment {
             intCount = Integer.parseInt(count);
         }
 
-        if (intCount > 5) {
+        if (intCount > 5 && (LeadListFragment.source.equalsIgnoreCase("IDFC"))) {
             binding.imgPlus.setVisibility(View.VISIBLE);
         }
 
@@ -188,7 +189,13 @@ public class DeliveredChequeUploadFragmentNew2 extends Fragment {
 
         clickEvents();
 
-        getBankList();
+        if (LeadListFragment.source.equalsIgnoreCase("IDFC")) {
+            getBankList();
+        } else {
+            for (int i = 0; i < intCount; i++) {
+                createDynamicLayout(i);
+            }
+        }
 
         return binding.getRoot();
 
@@ -254,7 +261,7 @@ public class DeliveredChequeUploadFragmentNew2 extends Fragment {
         binding1.tvNumbering.setText((number + 1) + "");
         binding1.tvUploadImage.setText("Upload Cheque " + (number + 1));
 
-        if (intCount > 5) {
+        if (intCount > 5 || (LeadListFragment.source.equalsIgnoreCase("AU"))) {
             binding1.tvBrowse.setBackgroundResource(R.drawable.rounded_green_back);
             binding1.tvBrowse.setClickable(true);
             binding1.tvBrowse.setEnabled(true);
@@ -263,16 +270,18 @@ public class DeliveredChequeUploadFragmentNew2 extends Fragment {
 
         binding1.layout1.setOnClickListener(view -> {
 
-            binding1.layout1.setVisibility(View.GONE);
-            binding1.imgDropdown.setVisibility(View.INVISIBLE);
-            binding1.layout2.setVisibility(View.VISIBLE);
-            binding1.imgDropdown.setVisibility(View.VISIBLE);
+            if (LeadListFragment.source.equalsIgnoreCase("IDFC")) {
+                binding1.layout1.setVisibility(View.GONE);
+                binding1.imgDropdown.setVisibility(View.INVISIBLE);
+                binding1.layout2.setVisibility(View.VISIBLE);
+                binding1.imgDropdown.setVisibility(View.VISIBLE);
+            }
 
         });
 
         binding1.layout2.setOnClickListener(view -> {
 
-            if (intCount < 6) {
+            if (intCount < 6 && (LeadListFragment.source.equalsIgnoreCase("IDFC"))) {
                 binding1.layout1.setVisibility(View.VISIBLE);
                 binding1.imgDropdown.setVisibility(View.INVISIBLE);
                 binding1.imgDropUp.setVisibility(View.VISIBLE);
@@ -288,6 +297,7 @@ public class DeliveredChequeUploadFragmentNew2 extends Fragment {
         binding1.etBankName.setOnClickListener(view -> {
             binding1.etBankName.showDropDown();
         });
+
         binding1.etBankName.setOnItemClickListener(new AdapterView.OnItemClickListener() {
             @Override
             public void onItemClick(AdapterView<?> adapterView, View view, int i, long l) {
@@ -364,13 +374,20 @@ public class DeliveredChequeUploadFragmentNew2 extends Fragment {
 
         binding1.tvBrowse.setOnClickListener(v -> {
             if (ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
-                if (checkInput(binding1)) {
+                if (LeadListFragment.source.equalsIgnoreCase("IDFC")) {
+                    if (checkInput(binding1)) {
+                        openCamera();
+                        binding1.tvUploadImage.setId(number);
+
+                        binding2 = binding1;
+                    }
+
+                } else {
                     openCamera();
                     binding1.tvUploadImage.setId(number);
 
                     binding2 = binding1;
                 }
-
             } else {
 
                 requestPermissionLauncher.launch(Manifest.permission.CAMERA);
@@ -389,7 +406,7 @@ public class DeliveredChequeUploadFragmentNew2 extends Fragment {
             binding1.etChequeNo.setEnabled(true);
             binding1.etChequeAmount.setEnabled(true);
 
-            if (intCount < 6) {
+            if (intCount < 6 && LeadListFragment.source.equalsIgnoreCase("IDFC")) {
                 binding1.layout1.setVisibility(View.VISIBLE);
                 binding1.imgDropdown.setVisibility(View.INVISIBLE);
                 binding1.imgDropUp.setVisibility(View.VISIBLE);
@@ -424,6 +441,8 @@ public class DeliveredChequeUploadFragmentNew2 extends Fragment {
                     if (!TextUtils.isEmpty(binding.etChequeAmount.getText().toString())) {
                         if (!binding.etChequeAmount.getText().toString().equalsIgnoreCase("0")) {
                             binding.tvBrowse.setBackgroundResource(R.drawable.rounded_green_back);
+                            binding.tvBrowse.setEnabled(true);
+                            binding.tvBrowse.setClickable(true);
                             return true;
                         } else {
                             binding.etChequeAmount.setError("Invalid Amount");
@@ -527,7 +546,7 @@ public class DeliveredChequeUploadFragmentNew2 extends Fragment {
 
                 binding2.layout1.setVisibility(View.GONE);
 
-                if (intCount < 6) {
+                if (intCount < 6 && LeadListFragment.source.equalsIgnoreCase("IDFC")) {
                     binding2.imgDropdown.setVisibility(View.VISIBLE);
                 }
 
@@ -594,7 +613,7 @@ public class DeliveredChequeUploadFragmentNew2 extends Fragment {
         String geoCode = latitude + "," + longitude;
         RequestBody rbGeoCode = RequestBody.create(MediaType.parse("text/plain"), geoCode);
 
-        RetrofitClient.getInstance().getApi().uploadImage(rbAgentId, rbDir,rbGeoCode, chequeImg)
+        RetrofitClient.getInstance().getApi().uploadImage(rbAgentId, rbDir, rbGeoCode, chequeImg)
                 .enqueue(new Callback<JsonObject>() {
                     @SuppressLint("SetTextI18n")
                     @Override
@@ -622,7 +641,7 @@ public class DeliveredChequeUploadFragmentNew2 extends Fragment {
                                     try {
 
                                         JSONObject chq_obj = new JSONObject();
-                                        if (intCount > 5) {
+                                        if (intCount > 5 || LeadListFragment.source.equalsIgnoreCase("AU")) {
                                             chq_obj.put("image", chequeImg);
                                             chq_obj.put("image_name", fileName);
                                         } else {
@@ -740,7 +759,7 @@ public class DeliveredChequeUploadFragmentNew2 extends Fragment {
                                     BadRequestHandle errorResponse = new Gson().fromJson(errorBody, BadRequestHandle.class);
                                     MyErrorDialog.nonFinishErrorDialog(context, errorResponse.getMessage());
                                 } catch (IOException e) {
-                                    throw new RuntimeException(e);
+                                    MyErrorDialog.somethingWentWrongDialog(getActivity());
                                 }
 
                             } else {
@@ -775,7 +794,6 @@ public class DeliveredChequeUploadFragmentNew2 extends Fragment {
         String geoCode = latitude + "," + longitude;
         RequestBody rbGeoCode = RequestBody.create(MediaType.parse("text/plain"), geoCode);
 
-
         RetrofitClient.getInstance().getApi().uploadDeliveredCheque(rbLeadId, rbAgentId, rbReattempt, rbCount, rbAmount, rbGeoCode, uploadImagesArr)
                 .enqueue(new Callback<JsonObject>() {
                     @SuppressLint("SetTextI18n")
@@ -789,16 +807,28 @@ public class DeliveredChequeUploadFragmentNew2 extends Fragment {
                                 int statusCode = responseObject.getInt("statuscode");
 
                                 if (statusCode == 200) {
-                                    Bundle bundle = new Bundle();
-                                    bundle.putString(MyConstantKey.LEAD_ID, leadId);
-                                    bundle.putString(MyConstantKey.JOB_ID, jobId);
-                                    bundle.putString(MyConstantKey.SR_NO, srNo);
-                                    bundle.putString(MyConstantKey.COUNT, count);
-                                    bundle.putString(MyConstantKey.AMOUNT, amount);
-                                    bundle.putString(MyConstantKey.JOB_SUBTYPE, jobSubType);
-                                    bundle.putString(MyConstantKey.CUSTOMER_NAME, customerName);
-                                    //    ReplaceFragmentUtils.replaceFragment(new DeliveryBranchListFragment(), bundle, (AppCompatActivity) activity);
-                                    ReplaceFragmentUtils.replaceFragment(new CaseEnquiryFragment(), bundle, (AppCompatActivity) activity);
+
+
+                                    if (LeadListFragment.source.equalsIgnoreCase("AU")) {
+                                        Bundle bundle = new Bundle();
+                                        bundle.putString(MyConstantKey.LEAD_ID, leadId);
+                                        bundle.putString(MyConstantKey.SR_NO, srNo);
+                                        bundle.putString(MyConstantKey.CUSTOMER_NAME, customerName);
+                                        ReplaceFragmentUtils.replaceFragment(new DeliveryBranchListFragment(), bundle, (AppCompatActivity) activity);  // consent not required on cheque submit when bank is AU Small Finance Bank
+                                    }
+                                    else {
+                                        Bundle bundle = new Bundle();
+                                        bundle.putString(MyConstantKey.LEAD_ID, leadId);
+                                        bundle.putString(MyConstantKey.JOB_ID, jobId);
+                                        bundle.putString(MyConstantKey.SR_NO, srNo);
+                                        bundle.putString(MyConstantKey.COUNT, count);
+                                        bundle.putString(MyConstantKey.AMOUNT, amount);
+                                        bundle.putString(MyConstantKey.JOB_SUBTYPE, jobSubType);
+                                        bundle.putString(MyConstantKey.CUSTOMER_NAME, customerName);
+                                        bundle.putBoolean(MyConstantKey.ISSubmitToBranch, true);
+                                        ReplaceFragmentUtils.replaceFragment(new CaseEnquiryFragment(), bundle, (AppCompatActivity) activity);
+                                    }
+
                                     pDialog.dismiss();
 
                                     Snackbar.make(binding.mainLayout, message, Snackbar.LENGTH_LONG).show();
@@ -818,9 +848,21 @@ public class DeliveredChequeUploadFragmentNew2 extends Fragment {
                                     BadRequestHandle errorResponse = new Gson().fromJson(errorBody, BadRequestHandle.class);
                                     MyErrorDialog.nonFinishErrorDialog(context, errorResponse.getMessage());
                                 } catch (IOException e) {
-                                    throw new RuntimeException(e);
+                                    MyErrorDialog.somethingWentWrongDialog(getActivity());
                                 }
 
+                            }else if (response.code() == 401) {
+                                try {
+
+                                    String errorResponse = response.errorBody().string();
+                                    JSONObject responseObject = new JSONObject(errorResponse);
+                                    String message = responseObject.getString("message");
+                                    leadCancelErrorDialog(message, activity, context);
+
+
+                                } catch (Exception e) {
+                                    MyErrorDialog.somethingWentWrongDialog(activity);
+                                }
                             } else {
                                 MyErrorDialog.somethingWentWrongDialog(getActivity());
                             }
@@ -924,9 +966,20 @@ public class DeliveredChequeUploadFragmentNew2 extends Fragment {
                                     BadRequestHandle errorResponse = new Gson().fromJson(errorBody, BadRequestHandle.class);
                                     MyErrorDialog.nonFinishErrorDialog(context, errorResponse.getMessage());
                                 } catch (IOException e) {
-                                    throw new RuntimeException(e);
+                                    MyErrorDialog.somethingWentWrongDialog(getActivity());
                                 }
 
+                            }else if (response.code() == 401) {
+                                try {
+
+                                    String errorResponse = response.errorBody().string();
+                                    JSONObject responseObject = new JSONObject(errorResponse);
+                                    String message = responseObject.getString("message");
+                                    leadCancelErrorDialog(message, activity, context);
+
+                                } catch (Exception e) {
+                                    MyErrorDialog.somethingWentWrongDialog(activity);
+                                }
                             } else {
                                 MyErrorDialog.somethingWentWrongDialog(getActivity());
                             }
@@ -991,12 +1044,6 @@ public class DeliveredChequeUploadFragmentNew2 extends Fragment {
 
                 uploadDeliveredDocument(leadId, strTtlChqAmt);
 
-//                if (actualAmount == iAmount2) {
-//                    uploadDeliveredDocument(leadId);
-//                } else {
-//                    MyErrorDialog.nonFinishErrorDialog(context, "Amount must be same");
-//                }
-
             } else {
                 Toast.makeText(activity, "Please upload all Cheque", Toast.LENGTH_SHORT).show();
             }
@@ -1036,13 +1083,35 @@ public class DeliveredChequeUploadFragmentNew2 extends Fragment {
 
             int arrayLength = imgJsonArray.length();
 
-            if (isAllFileSelected) {
+            if (arrayLength > 0) {
+                if (LeadListFragment.source.equalsIgnoreCase("AU")) {
+                    if (isAllFileSelected && arrayLength == intCount) {                     // upload all cheque in AU Small Bank
 
-                uploadDeliveredDocument(leadId, "");
+                        uploadDeliveredDocument(leadId, "");
 
+                    } else {
+                        Toast.makeText(activity, "Please upload all Cheque", Toast.LENGTH_SHORT).show();
+                    }
+                } else {
+                    if (isAllFileSelected) {     // not compulsory to  all cheque is uploaded
+
+                        uploadDeliveredDocument(leadId, "");
+
+                    } else {
+                        Toast.makeText(activity, "Please upload all Cheque", Toast.LENGTH_SHORT).show();
+                    }
+                }
             } else {
-                Toast.makeText(activity, "Please upload all Cheque", Toast.LENGTH_SHORT).show();
+                Toast.makeText(activity, "Please upload Cheque", Toast.LENGTH_SHORT).show();
             }
+
+//            if (isAllFileSelected && arrayLength == intCount) {
+//
+//              //  uploadDeliveredDocument(leadId, "");
+//
+//            } else {
+//                Toast.makeText(activity, "Please upload all Cheque", Toast.LENGTH_SHORT).show();
+//            }
 
         } else {
             MyErrorDialog.nonFinishErrorDialog(context, networkStatus);
@@ -1061,7 +1130,7 @@ public class DeliveredChequeUploadFragmentNew2 extends Fragment {
 
         intCount = Integer.parseInt(strCount);
 
-        if (intCount < 6) {
+        if (intCount < 6 || (LeadListFragment.source.equalsIgnoreCase("AU"))) {
             for (int i = 0; i < intCount; i++) {
 
                 createDynamicLayout(i);
@@ -1074,7 +1143,7 @@ public class DeliveredChequeUploadFragmentNew2 extends Fragment {
         binding.tvCount.setText(strCount);
         ConverterUtils.clearJSONArray(imgJsonArray);
 
-        if (intCount > 5) {
+        if (intCount > 5 && LeadListFragment.source.equalsIgnoreCase("IDFC")) {
             binding.imgPlus.setVisibility(View.VISIBLE);
         } else {
             binding.imgPlus.setVisibility(View.GONE);
@@ -1101,8 +1170,7 @@ public class DeliveredChequeUploadFragmentNew2 extends Fragment {
 
         if (checkLocationPermission()) {
             getLocationLatLang();
-        }
-        else {
+        } else {
             Snackbar.make(binding.mainLayout, "Please allow location permission", Snackbar.LENGTH_LONG).show();
         }
     }
@@ -1195,24 +1263,22 @@ public class DeliveredChequeUploadFragmentNew2 extends Fragment {
                 if (latitude.equalsIgnoreCase("") || longitude.equalsIgnoreCase("") || latitude.equalsIgnoreCase("0.0") || longitude.equalsIgnoreCase("0.0")) {
                     checkPermissionAndGetLocation();
                 } else {
-                    if (whichButtonClicked.equalsIgnoreCase("submit")){
-                        if (intCount < 6) {
+                    if (whichButtonClicked.equalsIgnoreCase("submit")) {
+                        if (intCount < 6 && (LeadListFragment.source.equalsIgnoreCase("IDFC"))) {
                             submitDocument();
                         } else {
                             submitDocumentWithoutChqDetails();
                         }
-                    }  else if (whichButtonClicked.equalsIgnoreCase("cancelRequest")) {
-                        getRemarkList(context, activity, leadId, retailerId, latitude, latitude);
-                    }
-                    else{
+                    } else if (whichButtonClicked.equalsIgnoreCase("cancelRequest")) {
+                        getRemarkList(context, activity, binding.mainLayout, leadId, retailerId, latitude, latitude);
+                    } else {
                         Snackbar.make(binding.mainLayout, "Other button clicked", Snackbar.LENGTH_LONG).show();
                     }
 
                 }
 
             }
-        }
-        else {
+        } else {
             OnGPS();
         }
     }

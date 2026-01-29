@@ -193,7 +193,7 @@ public class DeliveredDocumentUploadFragmentNew extends Fragment {
         });
 
         binding.tvCancelReq.setOnClickListener(view -> {
-            getRemarkList(context, activity, leadId, retailerId, latitude, longitude);
+            getRemarkList(context, activity,binding.mainLayout, leadId, retailerId, latitude, longitude);
         });
 
     }
@@ -393,7 +393,7 @@ public class DeliveredDocumentUploadFragmentNew extends Fragment {
                                     BadRequestHandle errorResponse = new Gson().fromJson(errorBody, BadRequestHandle.class);
                                     MyErrorDialog.nonFinishErrorDialog(context, errorResponse.getMessage());
                                 } catch (IOException e) {
-                                    throw new RuntimeException(e);
+                                    MyErrorDialog.somethingWentWrongDialog(getActivity());
                                 }
 
                             } else {

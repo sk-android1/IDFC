@@ -1,7 +1,7 @@
 package com.service.idfcmodule.models;
 
 public class BankModel {
-    String bankName, bankId, logoUrl;
+    String bankName,bankSource, bankId, logoUrl,scheduler,counterfeit;
 
     public String getBankName() {
         return bankName;
@@ -25,5 +25,29 @@ public class BankModel {
 
     public void setLogoUrl(String logoUrl) {
         this.logoUrl = logoUrl;
+    }
+
+    public String getScheduler() {
+        return scheduler;
+    }
+
+    public void setScheduler(String scheduler) {
+        this.scheduler = scheduler;
+    }
+
+    public String getCounterfeit() {
+        return counterfeit;
+    }
+
+    public void setCounterfeit(String counterfeit) {
+        this.counterfeit = counterfeit;
+    }
+
+    public String getBankSource() {
+        return bankSource;
+    }
+
+    public void setBankSource(String bankSource) {
+        this.bankSource = bankSource;
     }
 }

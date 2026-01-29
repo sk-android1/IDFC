@@ -87,6 +87,7 @@ public class CaseEnquiryFragment extends Fragment {
     private Location currentLocation;
     private final int LOCATION_PERMISSION = 101;
     String latitude = "", longitude = "", address = "", pinCode = "", customerName = "";
+    boolean isSubmitToBranch = true;
 
     ///////////////
 
@@ -123,6 +124,8 @@ public class CaseEnquiryFragment extends Fragment {
             amount = getArguments().getString(MyConstantKey.AMOUNT, "");
             count = getArguments().getString(MyConstantKey.COUNT, "");
             customerName = getArguments().getString(MyConstantKey.CUSTOMER_NAME, "");
+            isSubmitToBranch = getArguments().getBoolean(MyConstantKey.ISSubmitToBranch, true);
+
         }
 
         binding.tvCustomerName.setText(customerName);
@@ -138,8 +141,17 @@ public class CaseEnquiryFragment extends Fragment {
     private void clickEvents() {
 
         binding.leadTopLy.imgBack.setOnClickListener(v -> {
-            activity.onBackPressed();
+       //     activity.onBackPressed();
             //  requireActivity().finish();
+
+//            Bundle bundle = new Bundle();
+//            bundle.putString(MyConstantKey.BANK_ID, LeadListFragment.bankId);
+//            bundle.putString(MyConstantKey.SCHEDULER, LeadListFragment.schedulerPermission);
+//            bundle.putString(MyConstantKey.COUNTERFEIT, LeadListFragment.counterfeitPermission);
+//            ReplaceFragmentUtils.replaceFragment(new LeadListFragment(), bundle, (AppCompatActivity) activity);
+
+            ReplaceFragmentUtils.gotoLeadListFragment(activity);
+
         });
 
         binding.tvEnquiry.setOnClickListener(view -> {
@@ -196,7 +208,7 @@ public class CaseEnquiryFragment extends Fragment {
 
                                     if (reAttempt.equalsIgnoreCase("0")) {
 
-                                        if (!jobSubType.equalsIgnoreCase("cash")) {
+                                        if (isSubmitToBranch) {
                                             Bundle bundle = new Bundle();
                                             bundle.putString(MyConstantKey.LEAD_ID, leadId);
                                             bundle.putString(MyConstantKey.SR_NO, srNo);
@@ -231,7 +243,7 @@ public class CaseEnquiryFragment extends Fragment {
                                     MyErrorDialog.nonFinishErrorDialog(context, errorResponse.getMessage());
 
                                 } catch (IOException e) {
-                                    throw new RuntimeException(e);
+                                    MyErrorDialog.somethingWentWrongDialog(activity);
                                 }
 
                             } else {
@@ -308,6 +320,7 @@ public class CaseEnquiryFragment extends Fragment {
                 bundle.putString(MyConstantKey.SR_NO, srNo);
                 bundle.putString(MyConstantKey.LEAD_ID, leadId);
                 bundle.putString(MyConstantKey.JOB_SUBTYPE, jobSubType);
+                bundle.putString(MyConstantKey.CUSTOMER_NAME, customerName);
                 bundle.putString(MyConstantKey.REATTEMPT, "1");
                 ReplaceFragmentUtils.replaceFragment(new CashCalculateFragment(), bundle, (AppCompatActivity) activity);
             }
@@ -349,6 +362,7 @@ public class CaseEnquiryFragment extends Fragment {
                                         bundle.putString(MyConstantKey.SR_NO, srNo);
                                         bundle.putString(MyConstantKey.TIMER, timer);
                                         bundle.putString(MyConstantKey.JOB_SUBTYPE, jobSubType);
+                                        bundle.putString(MyConstantKey.CUSTOMER_NAME, customerName);
 
                                         ReplaceFragmentUtils.replaceFragment(new CloseSrAcceptanceFragment(), bundle, (AppCompatActivity) activity);
                                     } else {
@@ -393,8 +407,6 @@ public class CaseEnquiryFragment extends Fragment {
 //        }
 
     }
-
-
 
     ///////////  for location
 
@@ -499,7 +511,7 @@ public class CaseEnquiryFragment extends Fragment {
                     if (whichButtonClicked.equalsIgnoreCase("enquiry")){
                         caseEnquiry();
                     }  else if (whichButtonClicked.equalsIgnoreCase("cancelRequest")) {
-                        getRemarkList(context, activity, leadId, retailerId, latitude, longitude);
+                        getRemarkList(context, activity,binding.mainLayout, leadId, retailerId, latitude, longitude);
                     }
                     else{
                         Snackbar.make(binding.mainLayout, "Other button clicked", Snackbar.LENGTH_LONG).show();

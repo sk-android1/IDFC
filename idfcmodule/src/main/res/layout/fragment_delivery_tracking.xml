@@ -79,18 +79,28 @@
                 android:orientation="horizontal"
                 android:layout_marginTop="@dimen/_15dp">
                 <ImageView
+                    android:id="@+id/imgBankIcon"
                     android:layout_width="45dp"
                     android:layout_height="45dp"
-                    android:src="@drawable/idfc_image"
+                    android:src="@drawable/bank"
                     android:padding="2dp"/>
                <LinearLayout
                    android:layout_weight="1"
                    android:layout_width="match_parent"
                    android:layout_height="wrap_content"
                    android:orientation="vertical"
-                   android:layout_marginStart="10dp">
+                   android:layout_marginStart="10dp"
+                   android:layout_gravity="center">
                    <TextView
                        android:id="@+id/tvBranchName"
+                       android:layout_width="match_parent"
+                       android:layout_height="wrap_content"
+                       android:text="@string/star"
+                       android:textColor="@color/black"
+                       android:fontFamily="@font/montserrat_semibold"
+                       android:textSize="@dimen/_14sp"/>
+                   <TextView
+                       android:id="@+id/tvBranchCode"
                        android:layout_width="match_parent"
                        android:layout_height="wrap_content"
                        android:text="@string/star"
@@ -103,7 +113,9 @@
                        android:layout_height="wrap_content"
                        android:text="@string/star"
                        android:fontFamily="@font/montserrat_regular"
-                       android:textSize="12sp"/>
+                       android:textSize="12sp"
+                       android:visibility="gone"
+                       tools:visibility="visible"/>
                </LinearLayout>
                 <ImageView
                     android:id="@+id/imgCall"
@@ -256,7 +268,7 @@
             </LinearLayout>
 
             <TextView
-                android:id="@+id/tvClose_sr"
+                android:id="@+id/tvReachedAtBranch"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="Reached at the Branch"

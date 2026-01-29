@@ -153,7 +153,7 @@
             android:background="@drawable/rounded_light_blue_back"
             android:orientation="vertical"
             android:paddingVertical="@dimen/_20dp"
-            android:paddingStart="@dimen/_25dp"
+            android:paddingStart="@dimen/_20dp"
             android:paddingEnd="@dimen/_20dp">
 
             <LinearLayout
@@ -204,10 +204,59 @@
                     android:layout_weight="1"
                     android:fontFamily="@font/montserrat_regular"
                     android:text="Charak Sadan 12/5 D.R road near oxford School, Janak Puri, New Delhi"
-                    android:textAlignment="textEnd"
+                    android:textSize="13sp"
+                    android:textColor="@color/dark_grey_idfc"
+                    android:textAlignment="textEnd"/>
+
+
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/mapLy"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_15dp"
+                android:orientation="horizontal"
+                android:visibility="gone"
+                tools:visibility="visible">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:fontFamily="@font/montserrat_semibold"
+                    android:text="Map"
                     android:textSize="13sp"
                     android:textColor="@color/dark_grey_idfc"/>
+
+                <LinearLayout
+                    android:id="@+id/locationLy"
+                    android:layout_width="40dp"
+                    android:layout_height="60dp"
+                    android:orientation="vertical"
+                    android:gravity="center">
+
+                    <ImageView
+                        android:id="@+id/imgMap"
+                        android:layout_width="@dimen/_40dp"
+                        android:layout_height="@dimen/_30dp"
+                        android:layout_gravity="center"
+                        android:scaleType="fitXY"
+                        android:src="@drawable/gmap" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="20dp"
+                        android:background="@drawable/button_on_dec"
+                        android:fontFamily="@font/montserrat_regular"
+                        android:gravity="center"
+                        android:padding="3dp"
+                        android:text="Direction"
+                        android:textColor="@color/white"
+                        android:textSize="7sp" />
+                </LinearLayout>
             </LinearLayout>
+
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -365,7 +414,19 @@
             tools:visibility="visible">
 
             <ImageView
-                android:id="@+id/imgMap"
+                android:id="@+id/imgReshedule"
+                android:layout_width="@dimen/_35dp"
+                android:layout_height="@dimen/_35dp"
+                android:layout_marginHorizontal="@dimen/_5dp"
+                android:src="@drawable/timer"
+                android:gravity="center"
+                android:visibility="gone"
+                tools:visibility="visible"
+                app:tint="?demoColor"
+                />
+
+            <ImageView
+                android:id="@+id/imgMap2"
                 android:layout_width="@dimen/_35dp"
                 android:layout_height="@dimen/_35dp"
                 android:layout_marginHorizontal="@dimen/_5dp"
@@ -373,7 +434,9 @@
                 android:gravity="center"
                 android:visibility="visible"
                 tools:visibility="visible"
+
                 />
+
 
             <TextView
                 android:id="@+id/tvAccept"
@@ -413,7 +476,7 @@
                 android:visibility="visible"
                 tools:visibility="visible"
                 android:padding="5dp"
-                app:tint="@color/sky_blue"/>
+                app:tint="?demoColor"/>
         </LinearLayout>
 
         <TextView

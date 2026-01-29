@@ -15,7 +15,7 @@
             android:layout_marginHorizontal="@dimen/_5dp"
             android:layout_marginBottom="@dimen/_5dp"
             android:layout_marginTop="@dimen/_5dp"
-            android:background="@drawable/white_back"
+            android:background="@drawable/dsb_white_back"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintBottom_toBottomOf="parent"
             android:elevation="2dp">
@@ -157,7 +157,7 @@
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="Upload image cheque"
+                        android:text="Upload cheque image"
                         android:textColor="@color/dark_grey_idfc"
                         android:layout_marginHorizontal="@dimen/_10dp"
 

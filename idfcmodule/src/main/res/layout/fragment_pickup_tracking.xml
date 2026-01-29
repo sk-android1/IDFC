@@ -249,7 +249,8 @@
                     android:src="@drawable/time" />
 
                 <LinearLayout
-                    android:layout_width="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="@dimen/_15dp"
                     android:orientation="vertical">
@@ -268,6 +269,18 @@
                         android:text="03:00PM "
                         android:textColor="@color/black" />
                 </LinearLayout>
+
+                <ImageView
+                    android:id="@+id/imgReschedule"
+                    android:layout_width="@dimen/_30dp"
+                    android:layout_height="@dimen/_30dp"
+                    android:layout_marginHorizontal="@dimen/_5dp"
+                    android:src="@drawable/timer"
+                    android:gravity="center"
+                    android:visibility="gone"
+                    tools:visibility="visible"
+                    app:tint="@color/sky_blue"
+                    />
 
             </LinearLayout>
 
