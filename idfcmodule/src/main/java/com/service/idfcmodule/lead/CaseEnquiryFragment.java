@@ -141,7 +141,7 @@ public class CaseEnquiryFragment extends Fragment {
     private void clickEvents() {
 
         binding.leadTopLy.imgBack.setOnClickListener(v -> {
-       //     activity.onBackPressed();
+            //     activity.onBackPressed();
             //  requireActivity().finish();
 
 //            Bundle bundle = new Bundle();
@@ -159,9 +159,7 @@ public class CaseEnquiryFragment extends Fragment {
             whichButtonClicked = "enquiry";
 
             if (networkStatus.equalsIgnoreCase("Connected")) {
-
                 checkPermissionAndGetLocation();
-
             } else {
                 MyErrorDialog.nonFinishErrorDialog(context, networkStatus);
             }
@@ -169,15 +167,12 @@ public class CaseEnquiryFragment extends Fragment {
         });
 
         binding.tvCancelReq.setOnClickListener(view -> {
-
             whichButtonClicked = "cancelRequest";
-
             if (networkStatus.equalsIgnoreCase("Connected")) {
                 checkPermissionAndGetLocation();
             } else {
                 MyErrorDialog.nonFinishErrorDialog(context, networkStatus);
             }
-
         });
 
     }
@@ -300,7 +295,8 @@ public class CaseEnquiryFragment extends Fragment {
                 bundle.putString(MyConstantKey.REATTEMPT, "1");
                 //   ReplaceFragmentUtils.replaceFragment(new DeliveredChequeUploadFragmentNew(), bundle, (AppCompatActivity) activity);
                 //   ReplaceFragmentUtils.replaceFragment(new DeliveredChequeUploadFragment(), bundle, (AppCompatActivity) activity);
-                ReplaceFragmentUtils.replaceFragment(new DeliveredChequeUploadFragmentNew2(), bundle, (AppCompatActivity) activity);
+                //   ReplaceFragmentUtils.replaceFragment(new DeliveredChequeUploadFragmentNew2(), bundle, (AppCompatActivity) activity);
+                ReplaceFragmentUtils.replaceFragment(new DeliveredChequeUploadFragmentNew3(), bundle, (AppCompatActivity) activity);
             } else if (jobSubType.equalsIgnoreCase("document")) {
                 Bundle bundle = new Bundle();
                 bundle.putString(MyConstantKey.COUNT, count);
@@ -372,6 +368,7 @@ public class CaseEnquiryFragment extends Fragment {
                                     Snackbar.make(binding.mainLayout, message, Snackbar.LENGTH_LONG).show();
 
                                     pDialog.dismiss();
+
                                 } else {
                                     MyErrorDialog.nonFinishErrorDialog(context, message);
                                     pDialog.dismiss();
@@ -414,8 +411,7 @@ public class CaseEnquiryFragment extends Fragment {
 
         if (checkLocationPermission()) {
             getLocationLatLang();
-        }
-        else {
+        } else {
             Snackbar.make(binding.mainLayout, "Please allow location permission", Snackbar.LENGTH_LONG).show();
         }
     }
@@ -477,7 +473,6 @@ public class CaseEnquiryFragment extends Fragment {
             //    getLocationLatLang();
             return true;
         }
-
     }
 
     @Override
@@ -491,7 +486,6 @@ public class CaseEnquiryFragment extends Fragment {
                     return;
                 }
             }
-
             getLocationLatLang();
         }
     }
@@ -508,19 +502,17 @@ public class CaseEnquiryFragment extends Fragment {
                 if (latitude.equalsIgnoreCase("") || longitude.equalsIgnoreCase("") || latitude.equalsIgnoreCase("0.0") || longitude.equalsIgnoreCase("0.0")) {
                     checkPermissionAndGetLocation();
                 } else {
-                    if (whichButtonClicked.equalsIgnoreCase("enquiry")){
+                    if (whichButtonClicked.equalsIgnoreCase("enquiry")) {
                         caseEnquiry();
-                    }  else if (whichButtonClicked.equalsIgnoreCase("cancelRequest")) {
-                        getRemarkList(context, activity,binding.mainLayout, leadId, retailerId, latitude, longitude);
-                    }
-                    else{
+                    } else if (whichButtonClicked.equalsIgnoreCase("cancelRequest")) {
+                        getRemarkList(context, activity, binding.mainLayout, leadId, retailerId, latitude, longitude);
+                    } else {
                         Snackbar.make(binding.mainLayout, "Other button clicked", Snackbar.LENGTH_LONG).show();
                     }
 
                 }
             }
-        }
-        else {
+        } else {
             OnGPS();
         }
     }
@@ -595,6 +587,5 @@ public class CaseEnquiryFragment extends Fragment {
     }
 
     ////////////////////////////////
-
 
 }

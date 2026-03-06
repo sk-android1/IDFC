@@ -104,6 +104,19 @@ public class BankListFragment extends Fragment {
 //            LeadListFragment.bankId = "12";
 //            ReplaceFragmentUtils.replaceFragment(new CashCalculateFragment(), bundle, (AppCompatActivity) activity);
 
+//            Bundle bundle = new Bundle();
+//            bundle.putString(MyConstantKey.COUNT, "3");
+//            bundle.putString(MyConstantKey.AMOUNT, "2000.00");
+//            bundle.putString(MyConstantKey.JOB_ID, "REF1001427852");
+//            bundle.putString(MyConstantKey.SR_NO, "1001427852");
+//            bundle.putString(MyConstantKey.LEAD_ID, "16169");
+//            bundle.putString(MyConstantKey.JOB_SUBTYPE, "cheque");
+//            bundle.putString(MyConstantKey.CUSTOMER_NAME, "Nitin Piyush Patil");
+//            bundle.putString(MyConstantKey.REATTEMPT, "0");
+//            LeadListFragment.counterfeitPermission = "1";
+//            LeadListFragment.source = "IDFC";
+//            ReplaceFragmentUtils.replaceFragment(new DeliveredChequeUploadFragmentNew3(), bundle, (AppCompatActivity) activity);
+
         } else {
             MyErrorDialog.activityFinishErrorDialog(context, activity, networkStatus);
         }
@@ -242,10 +255,8 @@ public class BankListFragment extends Fragment {
                             pd.dismiss();
 
                         } else {
-
-                            MyErrorDialog.somethingWentWrongDialog(activity);
+                            MyErrorDialog.nonFinishErrorDialog(context, message);
                             pd.dismiss();
-
                         }
 
                     } catch (JSONException e) {

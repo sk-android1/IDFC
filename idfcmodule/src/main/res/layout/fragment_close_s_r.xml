@@ -25,7 +25,7 @@
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintBottom_toBottomOf="parent"
         android:paddingVertical="@dimen/_45dp"
-        android:paddingHorizontal="@dimen/_40dp"
+        android:paddingHorizontal="@dimen/_30dp"
         android:background="@drawable/rounded_back"
         android:elevation="@dimen/_5dp"
         android:layout_marginHorizontal="@dimen/_20dp">
@@ -38,8 +38,8 @@
 
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="The SR get successfully closed"
-            android:textSize="22sp"
+            android:text="SR has been successfully completed"
+            android:textSize="18sp"
             android:textColor="@color/black"
             android:fontFamily="@font/montserrat_semibold"
             android:gravity="center"

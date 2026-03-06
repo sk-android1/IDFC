@@ -1,0 +1,283 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true"
+    tools:context=".lead.DeliveredChequeUploadFragmentNew3" >
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:id="@+id/mainLayout"
+        android:background="@drawable/lead_main_bg"
+      >
+
+        <include layout="@layout/lead_top_layout"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:id="@+id/leadTopLy"/>
+
+        <LinearLayout
+            android:id="@+id/checkCountLy"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:layout_constraintTop_toBottomOf="@+id/leadTopLy"
+            android:layout_margin="@dimen/_10dp"
+            android:background="@drawable/rounded_back"
+            android:padding="@dimen/_10dp"
+            android:orientation="horizontal">
+            <ImageView
+                android:layout_width="@dimen/_40dp"
+                android:layout_height="@dimen/_40dp"
+                android:src="@drawable/idfc_profile"/>
+            <LinearLayout
+                android:layout_weight="1"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:layout_marginStart="5dp">
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Manish Gaur"
+                    android:textColor="@color/black"
+                    android:fontFamily="@font/montserrat_semibold"
+                    android:id="@+id/tvJobId"/>
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Cheque count : "
+                        android:fontFamily="@font/montserrat_regular"/>
+                    <TextView
+                        android:id="@+id/tvCount"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="********"
+                        android:textColor="@color/black"
+                        android:fontFamily="@font/montserrat_semibold"/>
+                </LinearLayout>
+                <LinearLayout
+                    android:id="@+id/amountLy"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:visibility="gone">
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Amount : "
+                        android:fontFamily="@font/montserrat_regular"/>
+                    <TextView
+                        android:id="@+id/tvChqAmt"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="*********"
+                        android:textColor="@color/black"
+                        android:fontFamily="@font/montserrat_semibold"/>
+                </LinearLayout>
+
+            </LinearLayout>
+            <TextView
+                android:id="@+id/tvUpdateCount"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Update Count"
+                android:textColor="@color/white"
+                android:fontFamily="@font/montserrat_regular"
+                android:background="@drawable/rounded_blue_back2"
+                android:paddingVertical="@dimen/_5dp"
+                android:paddingHorizontal="@dimen/_10dp"
+                android:textSize="@dimen/_10sp"
+                android:layout_gravity="center_vertical"/>
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            app:layout_constraintTop_toBottomOf="@+id/checkCountLy"
+            android:layout_marginTop="@dimen/_8dp"
+            android:background="@drawable/rounded_back">
+            <LinearLayout
+                android:id="@+id/captureImgLy"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:layout_marginTop="@dimen/_15dp"
+                android:layout_marginHorizontal="20dp"
+                android:background="@drawable/dsb_dotted_bg"
+                android:gravity="center"
+                android:paddingVertical="15dp"
+                android:visibility="gone"
+                tools:visibility="visible">
+                <ImageView
+                    android:layout_width="50dp"
+                    android:layout_height="50dp"
+                    android:src="@drawable/camera2"
+
+                   />
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Capture Image"
+                    android:textColor="@color/black"
+                    android:fontFamily="@font/montserrat_medium"
+                    android:layout_marginTop="@dimen/_5dp"/>
+                <TextView
+                    android:id="@+id/tvCaptureImgCount"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="You can upload upto 5 photos"
+                    android:textColor="@color/grey_idfc"
+                    android:fontFamily="@font/montserrat_regular"/>
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/checkDetailsLy"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:layout_marginTop="20dp"
+                android:layout_marginHorizontal="@dimen/_20dp">
+                <TextView
+                    android:id="@+id/textChequeDetails"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Cheque Details"
+                    android:textSize="15sp"
+                    android:letterSpacing="0.05"
+                    android:textColor="@color/black"
+                    android:fontFamily="@font/montserrat_medium"
+                    android:layout_weight="1"
+                    android:layout_gravity="center_vertical"/>
+
+                <ImageView
+                    android:id="@+id/imgPlus"
+                    android:layout_width="45dp"
+                    android:layout_height="45dp"
+                    android:src="@drawable/add"
+                    android:background="@drawable/button_on_dec"
+                    app:tint="@color/white"
+                    android:padding="15dp"
+                    android:visibility="gone"
+                    tools:visibility="visible"/>
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/numberLy"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:layout_marginStart="20dp"
+                android:layout_marginTop="@dimen/_55dp"
+                android:visibility="gone"
+                tools:visibility="visible">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="No"
+                    android:textColor="@color/blue"
+                    android:textSize="15sp"
+                    android:fontFamily="@font/montserrat_semibold"
+                    />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Upload image Cheque"
+                    android:textColor="@color/blue"
+                    android:textSize="15sp"
+                    android:fontFamily="@font/montserrat_semibold"
+                    android:layout_marginStart="@dimen/_30dp"/>
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:layout_constraintTop_toBottomOf="@+id/numberLy"
+                android:layout_marginBottom="@dimen/_10dp"
+                android:layout_marginTop="@dimen/_10dp"
+                android:orientation="vertical"
+                android:id="@+id/viewFinal">
+
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/noDataFoundLy"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+
+                android:layout_marginHorizontal="20dp"
+                android:gravity="center"
+                android:paddingVertical="10dp"
+                android:visibility="gone"
+                tools:visibility="visible">
+                <ImageView
+                    android:layout_width="50dp"
+                    android:layout_height="50dp"
+                    android:src="@drawable/gallery"
+
+                    />
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Cheque details to be updated here"
+                    android:textColor="@color/black"
+                    android:fontFamily="@font/montserrat_medium"
+                    android:layout_marginTop="@dimen/_10dp"/>
+                <TextView
+
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Please click an image to capture the cheque details"
+                    android:textColor="@color/grey_idfc"
+                    android:textSize="@dimen/_12sp"
+                    android:fontFamily="@font/montserrat_regular"/>
+            </LinearLayout>
+
+
+            <TextView
+                android:layout_weight="1"
+                android:id="@+id/tvSubmit"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Submit"
+                android:textSize="15sp"
+                android:textColor="@color/white"
+                android:fontFamily="@font/montserrat_semibold"
+                android:layout_marginTop="50dp"
+                android:layout_marginHorizontal="@dimen/_20dp"
+                android:paddingVertical="@dimen/_12dp"
+                android:gravity="center"
+                android:background="@drawable/rounded_green_back"
+                android:visibility="visible"/>
+
+            <TextView
+                android:id="@+id/tvCancelReq"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Cancel Request"
+                android:textSize="15sp"
+                android:textColor="@color/red"
+                android:fontFamily="@font/montserrat_semibold"
+                android:layout_gravity="center"
+                android:layout_marginHorizontal="@dimen/_20dp"
+                android:paddingVertical="@dimen/_12dp"
+                android:layout_marginBottom="100dp"
+                android:layout_marginTop="20dp"
+                android:gravity="center"
+                android:background="@drawable/rounded_red_border2"
+                />
+        </LinearLayout>
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</ScrollView>

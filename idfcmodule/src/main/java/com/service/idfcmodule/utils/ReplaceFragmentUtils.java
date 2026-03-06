@@ -28,6 +28,7 @@ public class ReplaceFragmentUtils {
 
         Bundle bundle = new Bundle();
         bundle.putString(MyConstantKey.BANK_ID, LeadListFragment.bankId);
+        bundle.putString(MyConstantKey.SOURCE, LeadListFragment.source);
         bundle.putString(MyConstantKey.SCHEDULER, LeadListFragment.schedulerPermission);
         bundle.putString(MyConstantKey.COUNTERFEIT, LeadListFragment.counterfeitPermission);
         ReplaceFragmentUtils.replaceFragment(new LeadListFragment(), bundle, (AppCompatActivity) activity);

@@ -11,14 +11,86 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingHorizontal="10dp"
-            android:layout_marginHorizontal="@dimen/_5dp"
+
+            android:layout_marginHorizontal="@dimen/_15dp"
             android:layout_marginBottom="@dimen/_5dp"
             android:layout_marginTop="@dimen/_5dp"
-            android:background="@drawable/dsb_white_back"
+            android:background="@drawable/rounded_border"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintBottom_toBottomOf="parent"
-            android:elevation="2dp">
+            android:elevation="1dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:id="@+id/topLy"
+                android:visibility="gone"
+                tools:visibility="visible">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="@dimen/_15dp">
+                    <ImageView
+                        android:id="@+id/imgTopDropdown"
+                        android:layout_width="30dp"
+                        android:layout_height="30dp"
+                        android:src="@drawable/dropdown"
+                        android:layout_marginHorizontal="5dp"
+                        android:visibility="visible"/>
+                    <ImageView
+                        android:id="@+id/imgTopDropUp"
+                        android:layout_width="30dp"
+                        android:layout_height="30dp"
+                        android:src="@drawable/dropup"
+                        android:layout_marginHorizontal="5dp"
+                        android:visibility="gone"
+                        tools:visibility="visible"/>
+                    <LinearLayout
+                        android:layout_weight="0.7"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:layout_marginStart="@dimen/_5dp">
+                        <TextView
+                            android:id="@+id/tvBankName"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="IDFC BANK"
+                            android:textColor="@color/black"
+                            android:textSize="@dimen/_14sp"
+                            android:fontFamily="@font/montserrat_semibold"/>
+                        <TextView
+                            android:id="@+id/tvchqNo"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="23546436464"
+                            android:textColor="@color/black"
+                            android:textSize="12sp"
+                            android:fontFamily="@font/montserrat_regular"/>
+                    </LinearLayout>
+                    <TextView
+                        android:id="@+id/tvChqAmt"
+                        android:layout_weight="1.3"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="\u20b916,400"
+                        android:textSize="@dimen/_16sp"
+                        android:textColor="@color/black"
+                        android:fontFamily="@font/montserrat_semibold"
+                        android:gravity="end"/>
+
+                </LinearLayout>
+                <View
+                    android:id="@+id/topDivider"
+                    android:layout_width="match_parent"
+                    android:layout_height="0.7dp"
+                    android:background="@color/light_sky_blue"
+                    />
+            </LinearLayout>
 
             <LinearLayout
                 android:id="@+id/layout1"
@@ -27,15 +99,16 @@
                 android:orientation="horizontal"
                 android:visibility="gone"
                 tools:visibility="visible"
-                android:layout_marginTop="@dimen/_15dp">
+                android:paddingVertical="@dimen/_10dp"
+                android:paddingHorizontal="10dp">
 
                 <ImageView
-                    android:id="@+id/imgDropUp"
+                    android:id="@+id/imgDropUp2"
                     android:layout_width="30dp"
                     android:layout_height="30dp"
                     android:src="@drawable/dropup"
                     android:layout_marginHorizontal="5dp"
-                    android:visibility="visible"/>
+                    android:visibility="gone"/>
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -88,6 +161,7 @@
                         android:layout_marginTop="@dimen/_5dp"
                         android:background="@drawable/border_edit2"
                         android:inputType="number"
+                        android:maxLength="6"
                         android:textColor="@color/black"/>
 
                     <TextView
@@ -130,15 +204,13 @@
 
                 </LinearLayout>
             </LinearLayout>
-
             <LinearLayout
                 android:id="@+id/layout2"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
-                android:layout_marginTop="@dimen/_15dp"
-                android:layout_marginBottom="@dimen/_15dp"
-                >
+                android:paddingVertical="@dimen/_10dp"
+                android:paddingHorizontal="10dp">
 
                 <ImageView
                     android:id="@+id/imgDropdown"
@@ -147,9 +219,16 @@
                     android:src="@drawable/dropdown"
                     android:layout_marginHorizontal="5dp"
                     android:visibility="visible"/>
+                <ImageView
+                    android:id="@+id/imgDropUp"
+                    android:layout_width="30dp"
+                    android:layout_height="30dp"
+                    android:src="@drawable/dropup"
+                    android:layout_marginHorizontal="5dp"
+                    android:visibility="gone"
+                    tools:visibility="visible"/>
 
                 <LinearLayout
-
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
@@ -160,7 +239,6 @@
                         android:text="Upload cheque image"
                         android:textColor="@color/dark_grey_idfc"
                         android:layout_marginHorizontal="@dimen/_10dp"
-
                         android:fontFamily="@font/montserrat_regular"/>
 
                     <LinearLayout
@@ -198,7 +276,8 @@
                                 android:gravity="center_vertical"
                                 android:paddingStart="@dimen/_15dp"
                                 android:text="Upload cheque 1"
-                                android:textColor="@color/dark_grey_idfc" />
+                                android:textColor="@color/dark_grey_idfc"
+                                />
                             <TextView
                                 android:id="@+id/tvBrowse"
                                 android:layout_width="wrap_content"
@@ -206,13 +285,13 @@
                                 android:text="Browse"
                                 android:textSize="@dimen/_12sp"
                                 android:layout_marginEnd="5dp"
-                                android:background="@drawable/gray_back"
+                                android:background="@drawable/rounded_green_back"
                                 android:padding="6dp"
                                 android:textColor="@color/white"
                                 android:layout_gravity="center"
                                 android:fontFamily="@font/montserrat_regular"
-                               android:clickable="false"
-                                android:enabled="false"/>
+                                android:clickable="true"
+                                android:enabled="true"/>
                         </LinearLayout>
 
                         <TextView
@@ -245,8 +324,6 @@
 
                 </LinearLayout>
             </LinearLayout>
-
-
 
         </LinearLayout>
 

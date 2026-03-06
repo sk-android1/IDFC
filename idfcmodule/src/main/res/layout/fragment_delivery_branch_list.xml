@@ -64,7 +64,7 @@
                 android:padding="10dp"
                 android:singleLine="true"
                 android:textColor="@color/black"
-                android:textColorHint="@color/grey"
+                android:textColorHint="@color/grey_idfc"
                 android:textSize="@dimen/_16sp"
                 android:fontFamily="@font/montserrat_regular"/>
 

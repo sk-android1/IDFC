@@ -10,6 +10,7 @@ import android.view.ViewGroup;
 
 import com.service.idfcmodule.R;
 import com.service.idfcmodule.databinding.FragmentCloseSRBinding;
+import com.service.idfcmodule.utils.ReplaceFragmentUtils;
 
 
 public class CloseSRFragment extends Fragment {
@@ -28,7 +29,8 @@ public class CloseSRFragment extends Fragment {
         binding = FragmentCloseSRBinding.inflate(inflater);
 
         binding.tvHome.setOnClickListener(v -> {
-            requireActivity().finish();
+           // requireActivity().finish();
+            ReplaceFragmentUtils.gotoLeadListFragment(requireActivity());
         });
 
         return binding.getRoot();

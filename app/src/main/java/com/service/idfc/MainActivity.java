@@ -91,7 +91,7 @@ public class MainActivity extends AppCompatActivity {
             in.putExtra(MyConstantKey.PAN_NO, "AVLPL3397H");
             in.putExtra(MyConstantKey.LATITUDE, "28.9876");
             in.putExtra(MyConstantKey.LONGITUDE, "26.3596");
-            in.putExtra(MyConstantKey.APP_TYPE, "Retailer");        // Partner or Retailer   for assign or direst dsb
+            in.putExtra(MyConstantKey.APP_TYPE, "Retailer");        // Partner or Retailer   for assign or direct dsb
             in.putExtra(MyConstantKey.COM_TYPE, "Relipay");      // pass Vidcom or Relipay     for theme change
             in.putExtra(MyConstantKey.LOGIN_TYPE, "APP");      // pass APP, RelipaySDK,RelipayPartnerSDK, VidcomSDK  for provider
             in.putExtra(MyConstantKey.RELIPAY_APP_VERSION, "7.1.7");

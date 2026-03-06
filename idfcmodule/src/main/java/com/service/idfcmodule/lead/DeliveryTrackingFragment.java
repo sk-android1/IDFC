@@ -134,9 +134,9 @@ public class DeliveryTrackingFragment extends Fragment {
 
         binding.tvDropTime.setText(ConverterUtils.currentDate());
 
-        if (LeadListFragment.bankId.equalsIgnoreCase("12")) {
+        if (LeadListFragment.source.equalsIgnoreCase("IDFC")) {
             binding.imgBankIcon.setImageResource(R.drawable.idfc_image);
-        } else if (LeadListFragment.bankId.equalsIgnoreCase("13")) {
+        } else if (LeadListFragment.source.equalsIgnoreCase("AU")) {
             binding.imgBankIcon.setImageResource(R.drawable.au_small_bank);
         }
 

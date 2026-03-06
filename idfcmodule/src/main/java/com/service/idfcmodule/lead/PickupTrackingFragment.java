@@ -676,7 +676,8 @@ public class PickupTrackingFragment extends Fragment {
                 bundle.putString(MyConstantKey.REATTEMPT, "0");
                 //   ReplaceFragmentUtils.replaceFragment(new DeliveredChequeUploadFragmentNew(), bundle, (AppCompatActivity) activity);
                 //   ReplaceFragmentUtils.replaceFragment(new DeliveredChequeUploadFragment(), bundle, (AppCompatActivity) activity);
-                ReplaceFragmentUtils.replaceFragment(new DeliveredChequeUploadFragmentNew2(), bundle, (AppCompatActivity) activity);
+            //    ReplaceFragmentUtils.replaceFragment(new DeliveredChequeUploadFragmentNew2(), bundle, (AppCompatActivity) activity);
+                ReplaceFragmentUtils.replaceFragment(new DeliveredChequeUploadFragmentNew3(), bundle, (AppCompatActivity) activity);
             } else if (type.equalsIgnoreCase("cash")) {
                 Bundle bundle = new Bundle();
                 bundle.putString(MyConstantKey.AMOUNT, amount);
@@ -991,11 +992,7 @@ public class PickupTrackingFragment extends Fragment {
                                 if (statusCode == 200) {
                                     Snackbar.make(binding.mainLayout, message, Snackbar.LENGTH_LONG).show();
 
-                                    Bundle bundle = new Bundle();
-                                    bundle.putString(MyConstantKey.BANK_ID, LeadListFragment.bankId);
-                                    bundle.putString(MyConstantKey.SCHEDULER, LeadListFragment.schedulerPermission);
-                                    bundle.putString(MyConstantKey.COUNTERFEIT, LeadListFragment.counterfeitPermission);
-                                    ReplaceFragmentUtils.replaceFragment(new LeadListFragment(), bundle, (AppCompatActivity) activity);
+                                    ReplaceFragmentUtils.gotoLeadListFragment(activity);
 
                                     pDialog.dismiss();
 

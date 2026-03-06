@@ -9,7 +9,7 @@
         />
 
     <corners
-        android:radius="@dimen/_18dp"
+        android:radius="@dimen/_15dp"
         />
 
 </shape>

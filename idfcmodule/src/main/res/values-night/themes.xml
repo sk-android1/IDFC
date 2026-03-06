@@ -31,13 +31,13 @@
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">0.5dp</item>
         <item name="android:layout_marginHorizontal" tools:targetApi="o">@dimen/_10dp</item>
-        <item name="android:background">@color/grey</item>
+        <item name="android:background">@color/grey_idfc</item>
     </style>
 
     <style name="horizontalDividerStyle">
         <item name="android:layout_width">0.5dp</item>
         <item name="android:layout_height">match_parent</item>
-        <item name="android:background">@color/grey</item>
+        <item name="android:background">@color/grey_idfc</item>
     </style>
 
     <style name="DsbDialogAnimation">

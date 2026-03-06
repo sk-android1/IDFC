@@ -79,7 +79,7 @@
                 android:layout_height="1dp"
                 android:layout_marginBottom="10dp"
                 android:layout_weight="1"
-                android:background="@color/grey" />
+                android:background="@color/grey_idfc" />
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -121,7 +121,7 @@
                 android:layout_height="1dp"
                 android:layout_marginBottom="10dp"
                 android:layout_weight="1"
-                android:background="@color/grey" />
+                android:background="@color/grey_idfc" />
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -156,9 +156,7 @@
                     android:textColor="@color/black"
                     android:textSize="@dimen/_7sp" />
 
-
             </LinearLayout>
-
 
         </LinearLayout>
 
@@ -218,7 +216,7 @@
                         <View
                             android:layout_width="0.5dp"
                             android:layout_height="match_parent"
-                            android:background="@color/grey" />
+                            android:background="@color/grey_idfc" />
 
                         <TextView
                             android:paddingVertical="@dimen/_4dp"
@@ -237,13 +235,13 @@
                         android:layout_width="match_parent"
                         android:layout_height="0.5dp"
                         android:layout_marginHorizontal="@dimen/_10dp"
-                        android:background="@color/grey" />
+                        android:background="@color/grey_idfc" />
 
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="0.5dp"
                         android:layout_marginHorizontal="@dimen/_10dp"
-                        android:background="@color/grey" />
+                        android:background="@color/grey_idfc" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -262,7 +260,7 @@
                         <View
                             android:layout_width="0.5dp"
                             android:layout_height="match_parent"
-                            android:background="@color/grey" />
+                            android:background="@color/grey_idfc" />
 
                         <TextView
                             android:paddingVertical="@dimen/_4dp"
@@ -281,10 +279,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="0.5dp"
                         android:layout_marginHorizontal="@dimen/_10dp"
-                        android:background="@color/grey" />
-
-
-
+                        android:background="@color/grey_idfc" />
 
                     <LinearLayout
                         android:id="@+id/dobLy"
@@ -307,7 +302,7 @@
                         <View
                             android:layout_width="0.5dp"
                             android:layout_height="match_parent"
-                            android:background="@color/grey" />
+                            android:background="@color/grey_idfc" />
 
                         <TextView
                             android:paddingVertical="@dimen/_4dp"
@@ -326,7 +321,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="0.5dp"
                         android:layout_marginHorizontal="@dimen/_10dp"
-                        android:background="@color/grey" />
+                        android:background="@color/grey_idfc" />
 
                     <LinearLayout
                         android:id="@+id/addressLy"
@@ -349,7 +344,7 @@
                         <View
                             android:layout_width="0.5dp"
                             android:layout_height="match_parent"
-                            android:background="@color/grey" />
+                            android:background="@color/grey_idfc" />
 
                         <TextView
                             android:paddingVertical="@dimen/_4dp"
@@ -369,7 +364,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="0.5dp"
                         android:layout_marginHorizontal="@dimen/_10dp"
-                        android:background="@color/grey" />
+                        android:background="@color/grey_idfc" />
 
 
 

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+
     <color name="black">#FF000000</color>
     <color name="alpha_black">#DC000000</color>
     <color name="white">#FFFFFFFF</color>
@@ -7,11 +8,8 @@
     <color name="purple_700">#101F33</color>
     <color name="base_color">#F0F0F8</color>
     <color name="light_grey_idfc">#E0E0E0</color>
-    <color name="light_grey">#E0E0E0</color>
     <color name="grey_idfc">#A8A8A8</color>
-    <color name="grey">#A8A8A8</color>
     <color name="dark_grey_idfc">#707070</color>
-    <color name="dark_grey">#707070</color>
     <color name="blue">#000537</color>
     <color name="sky_blue">#0077AC</color>
     <color name="light_sky_blue">#C0DEED</color>
@@ -31,7 +29,5 @@
     <color name="yellow">#FFD500</color>
     <color name="search_color">#283446</color>
     <color name="toolbar_color">#101F33</color>
-
-
 
 </resources>

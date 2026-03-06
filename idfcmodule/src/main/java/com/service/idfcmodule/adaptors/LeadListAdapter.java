@@ -26,6 +26,7 @@ import com.service.idfcmodule.lead.CaseEnquiryFragment;
 import com.service.idfcmodule.lead.CashCalculateFragment;
 import com.service.idfcmodule.lead.CloseSrAcceptanceFragment;
 import com.service.idfcmodule.lead.DeliveredChequeUploadFragmentNew2;
+import com.service.idfcmodule.lead.DeliveredChequeUploadFragmentNew3;
 import com.service.idfcmodule.lead.DeliveredDocumentUploadFragment;
 import com.service.idfcmodule.lead.DeliveryBranchListFragment;
 import com.service.idfcmodule.lead.DeliveryTrackingFragment;
@@ -263,7 +264,8 @@ public class LeadListAdapter extends RecyclerView.Adapter<LeadListAdapter.MyView
 
                         //    ReplaceFragmentUtils.replaceFragment(new DeliveredChequeUploadFragmentNew(), bundle, (AppCompatActivity) activity);
                         //   ReplaceFragmentUtils.replaceFragment(new DeliveredChequeUploadFragment(), bundle, (AppCompatActivity) activity);
-                        ReplaceFragmentUtils.replaceFragment(new DeliveredChequeUploadFragmentNew2(), bundle, (AppCompatActivity) activity);
+                      //  ReplaceFragmentUtils.replaceFragment(new DeliveredChequeUploadFragmentNew2(), bundle, (AppCompatActivity) activity);
+                        ReplaceFragmentUtils.replaceFragment(new DeliveredChequeUploadFragmentNew3(), bundle, (AppCompatActivity) activity);
 
                     } else if (jobSubType.equalsIgnoreCase("cash")) {
 

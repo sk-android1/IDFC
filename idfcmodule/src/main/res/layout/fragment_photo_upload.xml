@@ -121,7 +121,7 @@
                 android:layout_height="1dp"
                 android:layout_marginBottom="10dp"
                 android:layout_weight="1"
-                android:background="@color/grey" />
+                android:background="@color/grey_idfc" />
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -241,7 +241,7 @@
                     app:layout_constraintTop_toBottomOf="@+id/img_agent"/>
 
                 <TextView
-                    android:textColor="@color/dark_grey"
+                    android:textColor="@color/dark_grey_idfc"
                     android:layout_marginHorizontal="@dimen/_20dp"
                     android:fontFamily="@font/montserrat_medium"
                     android:text="Make sure you are in a well light area and both ears are uncovered"
@@ -264,7 +264,7 @@
 
                 <TextView
 
-                    android:textColor="@color/dark_grey"
+                    android:textColor="@color/dark_grey_idfc"
                     android:layout_marginHorizontal="@dimen/_20dp"
                     android:fontFamily="@font/montserrat_medium"
                     android:text="Hold your phone at eye level and look straight to the camera"

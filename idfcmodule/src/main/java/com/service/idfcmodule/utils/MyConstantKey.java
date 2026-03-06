@@ -5,7 +5,7 @@ public class MyConstantKey {
     public static String SOURCE = "source";
     public static String BANK_ID = "bankId";
     public static String SCHEDULER = "scheduler";
-    public static String COUNTERFEIT = "scheduler";
+    public static String COUNTERFEIT = "counterfeit";
     public static String NAME = "name";
     public static String USER_NAME = "username";
     public static String MOBILE_NO = "phone";
@@ -64,7 +64,6 @@ public class MyConstantKey {
     public static String ICARD_LINK = "iCardLink";
     public static String AWB = "awb";
     public static String STAGE = "stage";
-
 
     public static final String PROVIDER_RELIPAY = "com.services.relipay.rabbit_dynamic.provider";
     public static final String PROVIDER_RELIPAY_PARTNER = "com.services.relipaypartner";

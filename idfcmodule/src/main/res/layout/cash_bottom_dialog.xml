@@ -4,7 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@drawable/card_top_round_blue"
+    android:background="@drawable/dsb_card_top_round_blue"
     android:orientation="vertical"
     >
 
