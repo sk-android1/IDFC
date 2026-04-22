@@ -236,6 +236,7 @@ public class LeadListFragment extends Fragment {
             binding.tvAllocated.setTextColor(getResources().getColor(R.color.grey_idfc));
             binding.tvCompleted.setBackgroundResource(R.drawable.rounded_border);
             binding.tvCompleted.setTextColor(getResources().getColor(R.color.grey_idfc));
+
         });
 
         binding.tvAllocated.setOnClickListener(v -> {

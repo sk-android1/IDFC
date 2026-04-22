@@ -135,7 +135,7 @@ public class DeliveredChequeUploadFragmentNew3 extends Fragment {
     private final int LOCATION_PERMISSION = 101;
     String latitude = "", longitude = "", address = "", pinCode = "";
 
-    ///////////////
+    /// ////////////
 
     String whichButtonClicked = "";
 
@@ -182,16 +182,26 @@ public class DeliveredChequeUploadFragmentNew3 extends Fragment {
 
         clickEvents();
 
-        if (intCount < 6 && LeadListFragment.source.equalsIgnoreCase("IDFC")) {
+
+        if (LeadListFragment.source.equalsIgnoreCase("IDFC")) {
             getBankList();
-        } else if (intCount > 5 && LeadListFragment.source.equalsIgnoreCase("IDFC")) {
-            binding.imgPlus.setVisibility(View.VISIBLE);
-            createDynamicLayout(plusClicked);
         } else {
             for (int i = 0; i < intCount; i++) {
                 createDynamicLayout(i);
             }
         }
+
+
+//        if (intCount < 6 && LeadListFragment.source.equalsIgnoreCase("IDFC")) {
+//            getBankList();
+//        } else if (intCount > 5 && LeadListFragment.source.equalsIgnoreCase("IDFC")) {
+//            binding.imgPlus.setVisibility(View.VISIBLE);
+//            createDynamicLayout(plusClicked);
+//        } else {
+//            for (int i = 0; i < intCount; i++) {
+//                createDynamicLayout(i);
+//            }
+//        }
 
         return binding.getRoot();
 
@@ -234,15 +244,12 @@ public class DeliveredChequeUploadFragmentNew3 extends Fragment {
         });
 
         binding.imgPlus.setOnClickListener(view -> {
-
             plusClicked++;
-
             if (plusClicked < intCount) {
                 createDynamicLayout(plusClicked);
             } else {
                 MyErrorDialog.nonFinishErrorDialog(context, "Please update the count to add more images.");
             }
-
         });
 
         binding.tvCancelReq.setOnClickListener(view -> {
@@ -269,18 +276,31 @@ public class DeliveredChequeUploadFragmentNew3 extends Fragment {
         binding1.tvNumbering.setText((number + 1) + "");
         binding1.tvUploadImage.setText("Upload Cheque " + (number + 1));
 
-        if (intCount > 5 || (LeadListFragment.source.equalsIgnoreCase("AU"))) {
+//        if (intCount > 5 || (LeadListFragment.source.equalsIgnoreCase("AU"))) {
+//            binding1.tvBrowse.setBackgroundResource(R.drawable.rounded_green_back);
+//            binding1.tvBrowse.setClickable(true);
+//            binding1.tvBrowse.setEnabled(true);
+//            binding1.imgDropdown.setVisibility(View.GONE);
+//        }
+//
+//        if (intCount < 6 && LeadListFragment.source.equalsIgnoreCase("IDFC")) {
+//            binding2 = binding1;
+//            binding1.topLy.setVisibility(View.VISIBLE);
+//            binding1.imgTopDropdown.setVisibility(View.VISIBLE);
+//
+//        }
+
+        if (LeadListFragment.source.equalsIgnoreCase("AU")) {
             binding1.tvBrowse.setBackgroundResource(R.drawable.rounded_green_back);
             binding1.tvBrowse.setClickable(true);
             binding1.tvBrowse.setEnabled(true);
             binding1.imgDropdown.setVisibility(View.GONE);
         }
 
-        if (intCount < 6 && LeadListFragment.source.equalsIgnoreCase("IDFC")) {
+        if (LeadListFragment.source.equalsIgnoreCase("IDFC")) {
             binding2 = binding1;
             binding1.topLy.setVisibility(View.VISIBLE);
             binding1.imgTopDropdown.setVisibility(View.VISIBLE);
-
         }
 
         binding1.imgTopDropdown.setOnClickListener(view -> {
@@ -310,7 +330,12 @@ public class DeliveredChequeUploadFragmentNew3 extends Fragment {
             }
         });
         binding1.imgDropUp.setOnClickListener(view -> {
-            if (intCount < 6 && (LeadListFragment.source.equalsIgnoreCase("IDFC"))) {
+//            if (intCount < 6 && (LeadListFragment.source.equalsIgnoreCase("IDFC"))) {
+//                binding1.layout1.setVisibility(View.GONE);
+//                binding1.imgDropdown.setVisibility(View.VISIBLE);
+//                binding1.imgDropUp.setVisibility(View.GONE);
+//            }
+            if (LeadListFragment.source.equalsIgnoreCase("IDFC")) {
                 binding1.layout1.setVisibility(View.GONE);
                 binding1.imgDropdown.setVisibility(View.VISIBLE);
                 binding1.imgDropUp.setVisibility(View.GONE);
@@ -669,13 +694,20 @@ public class DeliveredChequeUploadFragmentNew3 extends Fragment {
                                         bankList.add(bankName);
                                     }
 
-                                    if (LeadListFragment.source.equalsIgnoreCase("IDFC") && intCount < 6) {
+//                                    if (LeadListFragment.source.equalsIgnoreCase("IDFC") && intCount < 6) {
+//                                        binding.captureImgLy.setVisibility(View.VISIBLE);
+//                                        binding.noDataFoundLy.setVisibility(View.VISIBLE);
+//                                        binding.tvSubmit.setEnabled(false);
+//                                        binding.tvSubmit.setBackgroundResource(R.drawable.rounded_grey_back);
+//                                        binding.tvCaptureImgCount.setText("You can upload upto " + intCount + " photos");
+//                                    }
+
+                                    if (LeadListFragment.source.equalsIgnoreCase("IDFC")) {
                                         binding.captureImgLy.setVisibility(View.VISIBLE);
                                         binding.noDataFoundLy.setVisibility(View.VISIBLE);
                                         binding.tvSubmit.setEnabled(false);
                                         binding.tvSubmit.setBackgroundResource(R.drawable.rounded_grey_back);
                                         binding.tvCaptureImgCount.setText("You can upload upto " + intCount + " photos");
-
                                     }
 
                                     pDialog.dismiss();
@@ -754,22 +786,30 @@ public class DeliveredChequeUploadFragmentNew3 extends Fragment {
                                     String chequeNo = dataObject.getString("chq_no");
                                     String chequeAmount = dataObject.getString("chq_amt");
 
+                                    plusClicked++;
+
+                                    if (plusClicked == intCount) {
+                                        binding.tvSubmit.setEnabled(true);
+                                        binding.tvSubmit.setBackgroundResource(R.drawable.rounded_green_back);
+                                    }
+
                                     try {
 
                                         JSONObject chq_obj = new JSONObject();
-                                        if (intCount < 6 && LeadListFragment.source.equalsIgnoreCase("IDFC")) {
+//                                        if (intCount < 6 && LeadListFragment.source.equalsIgnoreCase("IDFC")) {
+                                        if (LeadListFragment.source.equalsIgnoreCase("IDFC")) {
 
                                             //   chq_obj.put("bank_name", bankName);
 //                                            chq_obj.put("chq_no", chequeNo);
 //                                            chq_obj.put("chq_amt", chequeAmt);
 //                                            chq_obj.put("image_name", fileName);
 //                                            chq_obj.put("image", chequeImg);
-                                            plusClicked++;
-
-                                            if (plusClicked == intCount) {
-                                                binding.tvSubmit.setEnabled(true);
-                                                binding.tvSubmit.setBackgroundResource(R.drawable.rounded_green_back);
-                                            }
+//                                            plusClicked++;
+//
+//                                            if (plusClicked == intCount) {
+//                                                binding.tvSubmit.setEnabled(true);
+//                                                binding.tvSubmit.setBackgroundResource(R.drawable.rounded_green_back);
+//                                            }
 
                                             collapseAllDynamicLayouts();
 
@@ -1011,12 +1051,13 @@ public class DeliveredChequeUploadFragmentNew3 extends Fragment {
 
                                 if (statusCode == 200) {
 
-                                    if (LeadListFragment.source.equalsIgnoreCase("IDFC") && Integer.parseInt(count) < 6) {
+//                                    if (LeadListFragment.source.equalsIgnoreCase("IDFC") && Integer.parseInt(count) < 6) {
 
+                                    if (LeadListFragment.source.equalsIgnoreCase("IDFC")) {
                                         chequeDetailsList.clear();
                                         binding.viewFinal.removeAllViews();
                                         dynamicViewsList.clear();
-                                        binding.imgPlus.setVisibility(View.GONE);
+                                        //    binding.imgPlus.setVisibility(View.GONE);
                                         plusClicked = 0;
 
                                         binding.captureImgLy.setVisibility(View.VISIBLE);
@@ -1029,7 +1070,6 @@ public class DeliveredChequeUploadFragmentNew3 extends Fragment {
                                         intCount = Integer.parseInt(count);
 
                                     } else {
-
                                         chequeDetailsList.clear();
                                         binding.viewFinal.removeAllViews();
                                         dynamicViewsList.clear();
@@ -1256,7 +1296,8 @@ public class DeliveredChequeUploadFragmentNew3 extends Fragment {
 
         intCount = Integer.parseInt(strCount);
 
-        if (intCount < 6 || (LeadListFragment.source.equalsIgnoreCase("AU"))) {
+//        if (intCount < 6 || (LeadListFragment.source.equalsIgnoreCase("AU"))) {
+        if (LeadListFragment.source.equalsIgnoreCase("AU")) {
             for (int i = 0; i < intCount; i++) {
                 createDynamicLayout(i);
             }
@@ -1267,11 +1308,11 @@ public class DeliveredChequeUploadFragmentNew3 extends Fragment {
         binding.tvCount.setText(strCount);
         ConverterUtils.clearJSONArray(imgJsonArray);
 
-        if (intCount > 5 && LeadListFragment.source.equalsIgnoreCase("IDFC")) {
-            binding.imgPlus.setVisibility(View.VISIBLE);
-        } else {
-            binding.imgPlus.setVisibility(View.GONE);
-        }
+//        if (intCount > 5 && LeadListFragment.source.equalsIgnoreCase("IDFC")) {
+//            binding.imgPlus.setVisibility(View.VISIBLE);
+//        } else {
+//            binding.imgPlus.setVisibility(View.GONE);
+//        }
 
     }
 
@@ -1288,7 +1329,7 @@ public class DeliveredChequeUploadFragmentNew3 extends Fragment {
     }
 
 
-    ///////////  for location
+    /// ////////  for location
 
     public void checkPermissionAndGetLocation() {
 
@@ -1388,7 +1429,8 @@ public class DeliveredChequeUploadFragmentNew3 extends Fragment {
                     checkPermissionAndGetLocation();
                 } else {
                     if (whichButtonClicked.equalsIgnoreCase("submit")) {
-                        if (intCount < 6 && (LeadListFragment.source.equalsIgnoreCase("IDFC"))) {
+//                        if (intCount < 6 && (LeadListFragment.source.equalsIgnoreCase("IDFC"))) {
+                        if (LeadListFragment.source.equalsIgnoreCase("IDFC")) {
                             submitDocument();
                         } else {
                             submitDocumentWithoutChqDetails();

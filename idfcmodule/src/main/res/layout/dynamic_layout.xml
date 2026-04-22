@@ -62,7 +62,7 @@
                             android:text="IDFC BANK"
                             android:textColor="@color/black"
                             android:textSize="@dimen/_14sp"
-                            android:fontFamily="@font/montserrat_semibold"/>
+                            android:fontFamily="@font/montserrat_medium"/>
                         <TextView
                             android:id="@+id/tvchqNo"
                             android:layout_width="match_parent"

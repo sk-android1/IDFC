@@ -258,7 +258,8 @@
                 android:layout_marginHorizontal="@dimen/_20dp"
                 android:paddingVertical="@dimen/_12dp"
                 android:gravity="center"
-                android:background="@drawable/rounded_green_back"
+                android:background="@drawable/rounded_grey_back"
+                android:enabled="false"
                 android:visibility="visible"/>
 
             <TextView

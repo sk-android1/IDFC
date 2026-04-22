@@ -1,6 +1,5 @@
 [versions]
 agp = "8.5.1"
-androidGifDrawable = "1.2.25"
 gson = "2.8.6"
 junit = "4.13.2"
 junitVersion = "1.2.1"
@@ -14,7 +13,6 @@ picasso = "2.71828"
 retrofit = "2.9.0"
 
 [libraries]
-android-gif-drawable = { module = "pl.droidsonroids.gif:android-gif-drawable", version.ref = "androidGifDrawable" }
 converter-gson = { module = "com.squareup.retrofit2:converter-gson", version.ref = "retrofit" }
 converter-scalars = { module = "com.squareup.retrofit2:converter-scalars", version.ref = "retrofit" }
 gson = { module = "com.google.code.gson:gson", version.ref = "gson" }

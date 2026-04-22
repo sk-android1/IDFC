@@ -4,12 +4,12 @@ plugins {
 
 android {
     namespace 'com.service.idfc'
-    compileSdk 34
+    compileSdk 35
 
     defaultConfig {
         applicationId "com.service.idfc"
         minSdk 21
-        targetSdk 34
+        targetSdk 35
         versionCode 101
         versionName "1.0.1"
 
@@ -31,6 +31,12 @@ android {
     viewBinding {
         enabled = true
     }
+
+    packagingOptions {
+        jniLibs {
+            useLegacyPackaging false
+        }
+    }
 }
 
 dependencies {
@@ -50,7 +56,6 @@ dependencies {
     implementation libs.converter.scalars
     implementation libs.logging.interceptor
 
-    implementation libs.android.gif.drawable
 
     implementation project(path: ':idfcmodule')
 }

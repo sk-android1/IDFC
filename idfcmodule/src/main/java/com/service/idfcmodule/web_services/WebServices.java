@@ -55,9 +55,7 @@ public interface WebServices {
     );
 
     @POST("retailer/address-proof/list")
-    Call<JsonObject> getAddProofList(
-
-    );
+    Call<JsonObject> getAddProofList();
 
     @FormUrlEncoded
     @POST("retailer/remark-list")
@@ -120,7 +118,6 @@ public interface WebServices {
             @Field("bank_id") String bank_id,
             @Field("agent_id") String agent_id,
             @Field("status") String status
-
     );
 
     @FormUrlEncoded
@@ -142,9 +139,10 @@ public interface WebServices {
     );
 
     @GET
-    Call<JsonObject> verifyUserByUrl(@Header("APP-SOURCE") String DSB_APP_SOURCE,
-                                     @Header("APP-SECRET") String DSB_APP_SECRET,
-                                     @Url String url);
+    Call<JsonObject> verifyUserByUrl(
+            @Header("APP-SOURCE") String DSB_APP_SOURCE,
+            @Header("APP-SECRET") String DSB_APP_SECRET,
+            @Url String url);
 
 
     @FormUrlEncoded
@@ -152,6 +150,14 @@ public interface WebServices {
     Call<JsonObject> callLog(
             @Field("lead_id") String lead_id,
             @Field("agent_id") String agent_id
+    );
+
+    @FormUrlEncoded
+    @POST("retailer/call-customer")
+    Call<JsonObject> callCustomer(
+            @Field("lead_id") String lead_id,
+            @Field("agent_id") String agent_id,
+            @Field("agent_mobile") String agent_mobile
     );
 
     @FormUrlEncoded
@@ -205,6 +211,7 @@ public interface WebServices {
             @Field("data") String data,
             @Field("geo_code") String geo_code
     );
+
     @FormUrlEncoded
     @POST("retailer/counterfeit-data")
     Call<JsonObject> cashCalculateCounterfeit(

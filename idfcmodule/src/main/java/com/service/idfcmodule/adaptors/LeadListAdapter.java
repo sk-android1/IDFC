@@ -9,6 +9,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.Handler;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -19,9 +20,11 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.android.material.snackbar.Snackbar;
 import com.google.gson.JsonObject;
 import com.service.idfcmodule.R;
 import com.service.idfcmodule.databinding.LeadListItemBinding;
+import com.service.idfcmodule.lead.BankListFragment;
 import com.service.idfcmodule.lead.CaseEnquiryFragment;
 import com.service.idfcmodule.lead.CashCalculateFragment;
 import com.service.idfcmodule.lead.CloseSrAcceptanceFragment;
@@ -30,12 +33,14 @@ import com.service.idfcmodule.lead.DeliveredChequeUploadFragmentNew3;
 import com.service.idfcmodule.lead.DeliveredDocumentUploadFragment;
 import com.service.idfcmodule.lead.DeliveryBranchListFragment;
 import com.service.idfcmodule.lead.DeliveryTrackingFragment;
+import com.service.idfcmodule.lead.LeadListFragment;
 import com.service.idfcmodule.lead.PickupTrackingFragment;
 import com.service.idfcmodule.models.LeadModel;
 import com.service.idfcmodule.myinterface.LeadItemClicked;
 import com.service.idfcmodule.utils.ConverterUtils;
 import com.service.idfcmodule.utils.MyConstantKey;
 import com.service.idfcmodule.utils.MyErrorDialog;
+import com.service.idfcmodule.utils.MyProgressDialog;
 import com.service.idfcmodule.utils.NetworkUtils;
 import com.service.idfcmodule.utils.ReplaceFragmentUtils;
 import com.service.idfcmodule.web_services.RetrofitClient;
@@ -137,7 +142,7 @@ public class LeadListAdapter extends RecyclerView.Adapter<LeadListAdapter.MyView
 
         ////  show or hide reschedule icon
 
-        if (reschedulePermission.equalsIgnoreCase("1")  && !requestType.equalsIgnoreCase("beat")) {
+        if (reschedulePermission.equalsIgnoreCase("1") && !requestType.equalsIgnoreCase("beat")) {
             holder.binding.mapLy.setVisibility(View.VISIBLE);
             holder.binding.imgReshedule.setVisibility(View.VISIBLE);
             holder.binding.imgMap2.setVisibility(View.GONE);
@@ -203,10 +208,9 @@ public class LeadListAdapter extends RecyclerView.Adapter<LeadListAdapter.MyView
         if (requestType.equalsIgnoreCase("null") || requestType.equalsIgnoreCase("")) {
             holder.binding.tvJobType.setText(ConverterUtils.capitaliseString(jobSubType) + " " + ConverterUtils.capitaliseString(jobType));
             holder.binding.tvJobType2.setText(ConverterUtils.capitaliseString(jobSubType) + " " + ConverterUtils.capitaliseString(jobType));
-        }
-        else {
-            holder.binding.tvJobType.setText(ConverterUtils.capitaliseString(jobSubType) + " " + ConverterUtils.capitaliseString(jobType)+"\n("+requestType+")");
-            holder.binding.tvJobType2.setText(ConverterUtils.capitaliseString(jobSubType) + " " + ConverterUtils.capitaliseString(jobType)+"\n("+requestType+")");
+        } else {
+            holder.binding.tvJobType.setText(ConverterUtils.capitaliseString(jobSubType) + " " + ConverterUtils.capitaliseString(jobType) + "\n(" + requestType + ")");
+            holder.binding.tvJobType2.setText(ConverterUtils.capitaliseString(jobSubType) + " " + ConverterUtils.capitaliseString(jobType) + "\n(" + requestType + ")");
         }
 
         holder.binding.tvAddress.setText(address);
@@ -245,7 +249,7 @@ public class LeadListAdapter extends RecyclerView.Adapter<LeadListAdapter.MyView
                 holder.binding.layout2.setVisibility(View.VISIBLE);
                 holder.binding.layout1.setVisibility(View.GONE);
             } else if (stage.equalsIgnoreCase("1")) {                              // direct  go to pickup tracking fragment
-                recyclerViewItemClicked.onItemClicked("proceedToJourney", leadId, stage, amount, count, qrVerify, preferredTimeList, reschedule,String.valueOf(isCallingToCustomer),requestType);
+                recyclerViewItemClicked.onItemClicked("proceedToJourney", leadId, stage, amount, count, qrVerify, preferredTimeList, reschedule, String.valueOf(isCallingToCustomer), requestType);
             } else if (stage.equalsIgnoreCase("2")) {
 
                 if (qrVerify.equalsIgnoreCase("1")) {
@@ -264,7 +268,7 @@ public class LeadListAdapter extends RecyclerView.Adapter<LeadListAdapter.MyView
 
                         //    ReplaceFragmentUtils.replaceFragment(new DeliveredChequeUploadFragmentNew(), bundle, (AppCompatActivity) activity);
                         //   ReplaceFragmentUtils.replaceFragment(new DeliveredChequeUploadFragment(), bundle, (AppCompatActivity) activity);
-                      //  ReplaceFragmentUtils.replaceFragment(new DeliveredChequeUploadFragmentNew2(), bundle, (AppCompatActivity) activity);
+                        //  ReplaceFragmentUtils.replaceFragment(new DeliveredChequeUploadFragmentNew2(), bundle, (AppCompatActivity) activity);
                         ReplaceFragmentUtils.replaceFragment(new DeliveredChequeUploadFragmentNew3(), bundle, (AppCompatActivity) activity);
 
                     } else if (jobSubType.equalsIgnoreCase("cash")) {
@@ -280,7 +284,6 @@ public class LeadListAdapter extends RecyclerView.Adapter<LeadListAdapter.MyView
                         ReplaceFragmentUtils.replaceFragment(new CashCalculateFragment(), bundle, (AppCompatActivity) activity);
 
                     } else {
-
                         Bundle bundle = new Bundle();
                         bundle.putString(MyConstantKey.COUNT, count);
                         bundle.putString(MyConstantKey.JOB_ID, jobId);
@@ -384,13 +387,12 @@ public class LeadListAdapter extends RecyclerView.Adapter<LeadListAdapter.MyView
         holder.binding.tvAccept.setOnClickListener(v -> {
             //   showConfirmDialog(leadId, "", "", "", "accept");
 
-           // if (reschedulePermission.equalsIgnoreCase("1")) {
-               if (isCallingToCustomer.get().equalsIgnoreCase("1")) {
-                   recyclerViewItemClicked.onItemClicked("accept", leadId, stage, amount, count, "", preferredTimeList, reschedule,"","");// not need of stage , amount and count
-               }
-               else {
-                   MyErrorDialog.nonFinishErrorDialog(context,context.getResources().getString(R.string.accept_after_call));
-               }
+            // if (reschedulePermission.equalsIgnoreCase("1")) {
+            if (isCallingToCustomer.get().equalsIgnoreCase("1")) {
+                recyclerViewItemClicked.onItemClicked("accept", leadId, stage, amount, count, "", preferredTimeList, reschedule, "", "");// not need of stage , amount and count
+            } else {
+                MyErrorDialog.nonFinishErrorDialog(context, context.getResources().getString(R.string.accept_after_call));
+            }
 //            } else {
 //                showConfirmDialog(leadId, "", "", "", "accept", reschedule);
 //            }
@@ -414,7 +416,7 @@ public class LeadListAdapter extends RecyclerView.Adapter<LeadListAdapter.MyView
                 long currentTime = System.currentTimeMillis();
 
                 //   if (currentTime >= allocateTime){
-                showConfirmDialog(leadId, stage, amount, count, "proceedToJourney", reschedule,String.valueOf(isCallingToCustomer),requestType);
+                showConfirmDialog(leadId, stage, amount, count, "proceedToJourney", reschedule, String.valueOf(isCallingToCustomer), requestType);
 //                }
 //                else {
 //                    String waitingTime = ConverterUtils.waitingTime(leadDate, dateFormat);
@@ -427,8 +429,21 @@ public class LeadListAdapter extends RecyclerView.Adapter<LeadListAdapter.MyView
         });
 
         holder.binding.tvCancelReq.setOnClickListener(v -> {
-            recyclerViewItemClicked.onItemClicked("cancelRequest", leadId, "", "", "", "", new ArrayList<>(), reschedule,String.valueOf(isCallingToCustomer), "");
+            recyclerViewItemClicked.onItemClicked("cancelRequest", leadId, "", "", "", "", new ArrayList<>(), reschedule, String.valueOf(isCallingToCustomer), "");
         });
+
+//        holder.binding.imgCall.setOnClickListener(v -> {
+//            isCallingToCustomer.set("1");
+//
+//            if (LeadListFragment.source.equalsIgnoreCase("IDFC")) {
+//                callCustomer(leadId);
+//            } else {
+//                Intent intent = new Intent(Intent.ACTION_DIAL);
+//                intent.setData(Uri.parse("tel:" + mobile));
+//                context.startActivity(intent);
+//            }
+//
+//        });
 
         holder.binding.imgCall.setOnClickListener(v -> {
             isCallingToCustomer.set("1");
@@ -450,16 +465,70 @@ public class LeadListAdapter extends RecyclerView.Adapter<LeadListAdapter.MyView
         holder.binding.imgReshedule.setOnClickListener(view -> {
 
             if (reschedule.equalsIgnoreCase("0")) {
-               if(isCallingToCustomer.get().equalsIgnoreCase("1")) {
-                   recyclerViewItemClicked.onItemClicked("Reschedule", leadId, "", "", "", "", new ArrayList<>(), reschedule,String.valueOf(isCallingToCustomer),"");
-               } else {
-                   MyErrorDialog.nonFinishErrorDialog(context, context.getResources().getString(R.string.reschedule_after_call));
-               }
+                if (isCallingToCustomer.get().equalsIgnoreCase("1")) {
+                    recyclerViewItemClicked.onItemClicked("Reschedule", leadId, "", "", "", "", new ArrayList<>(), reschedule, String.valueOf(isCallingToCustomer), "");
+                } else {
+                    MyErrorDialog.nonFinishErrorDialog(context, context.getResources().getString(R.string.reschedule_after_call));
+                }
 
             } else {
                 MyErrorDialog.nonFinishErrorDialog(context, context.getResources().getString(R.string.reschedule_message));
             }
 
+        });
+
+    }
+
+    private void callCustomer(String leadId) {
+
+        android.app.AlertDialog pd = MyProgressDialog.createAlertDialogDsb(context);
+        pd.show();
+
+        RetrofitClient.getInstance().getApi().callCustomer(leadId, retailerId, BankListFragment.agentMobileNo).enqueue(new Callback<JsonObject>() {
+            @Override
+            public void onResponse(@NonNull Call<JsonObject> call, @NonNull Response<JsonObject> response) {
+
+                if (response.isSuccessful()) {
+
+                    try {
+                        JSONObject responseObject = new JSONObject(String.valueOf(response.body()));
+
+                        int statusCode = responseObject.getInt("statuscode");
+                        String message = responseObject.getString("message");
+
+                        if (statusCode == 200) {
+
+                            Snackbar.make(((AppCompatActivity) context).findViewById(android.R.id.content), message, Snackbar.LENGTH_SHORT).show();
+
+                            new Handler().postDelayed(new Runnable() {
+                                @Override
+                                public void run() {
+                                    pd.dismiss();
+                                }
+                            }, 5000);
+
+                        } else {
+                            pd.dismiss();
+                            MyErrorDialog.nonFinishErrorDialog(context, message);
+                        }
+
+                    } catch (JSONException e) {
+                        pd.dismiss();
+                        MyErrorDialog.nonFinishErrorDialog(context, "Something went wrong");
+                    }
+
+                } else {
+                    pd.dismiss();
+                    MyErrorDialog.nonFinishErrorDialog(context, "Something went wrong");
+                }
+
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<JsonObject> call, @NonNull Throwable t) {
+                pd.dismiss();
+                MyErrorDialog.nonFinishErrorDialog(context, "Something went wrong");
+            }
         });
 
     }
@@ -515,6 +584,7 @@ public class LeadListAdapter extends RecyclerView.Adapter<LeadListAdapter.MyView
 
     }
 
+
     private void showWaitingDialog(String waitingTime) {
         AlertDialog alertDialog = new AlertDialog.Builder(context).create();
         LayoutInflater inflater = LayoutInflater.from(context);
@@ -531,7 +601,7 @@ public class LeadListAdapter extends RecyclerView.Adapter<LeadListAdapter.MyView
     }
 
     @SuppressLint("SetTextI18n")
-    private void showConfirmDialog(String leadId, String stage, String amount, String count, String whichButtonClicked, String reschedule,String isCalling, String requestType) {
+    private void showConfirmDialog(String leadId, String stage, String amount, String count, String whichButtonClicked, String reschedule, String isCalling, String requestType) {
 
         AlertDialog alertDialog = new AlertDialog.Builder(context).create();
         LayoutInflater inflater = LayoutInflater.from(context);
@@ -545,7 +615,6 @@ public class LeadListAdapter extends RecyclerView.Adapter<LeadListAdapter.MyView
         TextView tvYes = convertView.findViewById(R.id.tvYes);
 
         if (whichButtonClicked.equalsIgnoreCase("accept")) {
-
             textHeading.setText("Are you sure to accept the lead");
             textMessage.setText("Are you sure that you want to accept this lead ");
         }
@@ -554,9 +623,9 @@ public class LeadListAdapter extends RecyclerView.Adapter<LeadListAdapter.MyView
             alertDialog.dismiss();
 
             if (whichButtonClicked.equalsIgnoreCase("accept")) {
-                recyclerViewItemClicked.onItemClicked("accept", leadId, stage, amount, count, "", new ArrayList<>(), reschedule,isCalling,requestType);   // not need of stage , amount and count
+                recyclerViewItemClicked.onItemClicked("accept", leadId, stage, amount, count, "", new ArrayList<>(), reschedule, isCalling, requestType);   // not need of stage , amount and count
             } else {
-                recyclerViewItemClicked.onItemClicked("proceedToJourney", leadId, stage, amount, count, "", new ArrayList<>(), reschedule,isCalling,requestType);
+                recyclerViewItemClicked.onItemClicked("proceedToJourney", leadId, stage, amount, count, "", new ArrayList<>(), reschedule, isCalling, requestType);
             }
 
         });

@@ -125,7 +125,6 @@ public class PickupTrackingFragment extends Fragment {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-
     }
 
     @SuppressLint("SetTextI18n")
@@ -234,6 +233,19 @@ public class PickupTrackingFragment extends Fragment {
             ReplaceFragmentUtils.gotoLeadListFragment(activity);
 
         });
+
+//        binding.imgCall.setOnClickListener(v -> {
+//            isCallingToCustomer = "1";
+//
+//            if (LeadListFragment.source.equalsIgnoreCase("IDFC")) {
+//                callCustomer();
+//            } else {
+//                Intent intent = new Intent(Intent.ACTION_DIAL);
+//                intent.setData(Uri.parse("tel:" + mobile));
+//                startActivity(intent);
+//            }
+//
+//        });
 
         binding.imgCall.setOnClickListener(v -> {
 
@@ -378,10 +390,8 @@ public class PickupTrackingFragment extends Fragment {
                                 }
 
                             } catch (JSONException e) {
-
                                 MyErrorDialog.somethingWentWrongDialog(getActivity());
                                 pDialog.dismiss();
-
                             }
 
                         } else {
@@ -520,6 +530,61 @@ public class PickupTrackingFragment extends Fragment {
                         pDialog.dismiss();
                     }
                 });
+
+    }
+
+    private void callCustomer() {
+
+        AlertDialog pd = MyProgressDialog.createAlertDialogDsb(context);
+        pd.show();
+
+   //     RetrofitClient.getInstance().getApi().callLog(leadId, retailerId).enqueue(new Callback<JsonObject>() {
+        RetrofitClient.getInstance().getApi().callCustomer(leadId, retailerId, BankListFragment.agentMobileNo).enqueue(new Callback<JsonObject>() {
+            @Override
+            public void onResponse(@NonNull Call<JsonObject> call, @NonNull Response<JsonObject> response) {
+
+                if (response.isSuccessful()) {
+
+                    try {
+                        JSONObject responseObject = new JSONObject(String.valueOf(response.body()));
+
+                        int statusCode = responseObject.getInt("statuscode");
+                        String message = responseObject.getString("message");
+
+                        if (statusCode == 200) {
+
+                            Snackbar.make(((AppCompatActivity) context).findViewById(android.R.id.content), message, Snackbar.LENGTH_SHORT).show();
+
+                            new Handler().postDelayed(new Runnable() {
+                                @Override
+                                public void run() {
+                                    pd.dismiss();
+                                }
+                            }, 5000);
+
+                        } else {
+                            pd.dismiss();
+                            MyErrorDialog.nonFinishErrorDialog(context, message);
+                        }
+
+                    } catch (JSONException e) {
+                        pd.dismiss();
+                        MyErrorDialog.nonFinishErrorDialog(context, "Something went wrong");
+                    }
+
+                } else {
+                    pd.dismiss();
+                    MyErrorDialog.nonFinishErrorDialog(context, "Something went wrong");
+                }
+
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<JsonObject> call, @NonNull Throwable t) {
+                pd.dismiss();
+                MyErrorDialog.nonFinishErrorDialog(context, "Something went wrong");
+            }
+        });
 
     }
 

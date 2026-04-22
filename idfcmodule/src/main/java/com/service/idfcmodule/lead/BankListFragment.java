@@ -50,7 +50,6 @@ import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
 
-
 public class BankListFragment extends Fragment {
 
     FragmentBankListBinding binding;
@@ -64,6 +63,8 @@ public class BankListFragment extends Fragment {
     String selectedScheduler = "";
     String selectedCounterfeit = "";
     ArrayList<BankModel> bankList;
+
+    public static String agentMobileNo = "";
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -105,7 +106,7 @@ public class BankListFragment extends Fragment {
 //            ReplaceFragmentUtils.replaceFragment(new CashCalculateFragment(), bundle, (AppCompatActivity) activity);
 
 //            Bundle bundle = new Bundle();
-//            bundle.putString(MyConstantKey.COUNT, "3");
+//            bundle.putString(MyConstantKey.COUNT, "1");
 //            bundle.putString(MyConstantKey.AMOUNT, "2000.00");
 //            bundle.putString(MyConstantKey.JOB_ID, "REF1001427852");
 //            bundle.putString(MyConstantKey.SR_NO, "1001427852");
@@ -173,6 +174,8 @@ public class BankListFragment extends Fragment {
 
                             //    pd.dismiss();
                             //    Snackbar.make(binding.mainLayout, "version saved", Snackbar.LENGTH_LONG).show();
+                            JSONObject dataObject = responseObject.getJSONObject("data");
+                            agentMobileNo = dataObject.getString("agent_mobile");
 
                         } else {
                             //  pd.dismiss();
