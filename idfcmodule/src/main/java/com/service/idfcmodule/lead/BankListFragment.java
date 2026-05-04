@@ -106,7 +106,7 @@ public class BankListFragment extends Fragment {
 //            ReplaceFragmentUtils.replaceFragment(new CashCalculateFragment(), bundle, (AppCompatActivity) activity);
 
 //            Bundle bundle = new Bundle();
-//            bundle.putString(MyConstantKey.COUNT, "1");
+//            bundle.putString(MyConstantKey.COUNT, "2");
 //            bundle.putString(MyConstantKey.AMOUNT, "2000.00");
 //            bundle.putString(MyConstantKey.JOB_ID, "REF1001427852");
 //            bundle.putString(MyConstantKey.SR_NO, "1001427852");

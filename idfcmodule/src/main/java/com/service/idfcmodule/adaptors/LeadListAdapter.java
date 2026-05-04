@@ -447,10 +447,13 @@ public class LeadListAdapter extends RecyclerView.Adapter<LeadListAdapter.MyView
 
         holder.binding.imgCall.setOnClickListener(v -> {
             isCallingToCustomer.set("1");
-            Intent intent = new Intent(Intent.ACTION_DIAL);
-            intent.setData(Uri.parse("tel:" + mobile));
-            context.startActivity(intent);
-            callLogApi(leadId);
+
+//            Intent intent = new Intent(Intent.ACTION_DIAL);
+//            intent.setData(Uri.parse("tel:" + mobile));
+//            context.startActivity(intent);
+//            callLogApi(leadId);
+
+            callCustomer(leadId);
 
         });
 

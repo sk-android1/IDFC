@@ -11,6 +11,9 @@ import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.app.DatePickerDialog;
+import android.widget.DatePicker;
+import java.util.Calendar;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -126,6 +129,12 @@ public class DeliveredChequeUploadFragmentNew3 extends Fragment {
     int intCount;
 
     String reAttempt = "0";
+
+    // Edit flags
+    boolean isBankNameEdited = false;
+    boolean isChqNoEdited = false;
+    boolean isChqAmtEdited = false;
+    boolean isChqDateEdited = false;
 
     ArrayList<String> bankList;
     int plusClicked = 0;
@@ -311,8 +320,24 @@ public class DeliveredChequeUploadFragmentNew3 extends Fragment {
             binding1.layout2.setVisibility(View.VISIBLE);
             binding1.imgTopDropUp.setVisibility(View.VISIBLE);
             binding1.topDivider.setVisibility(View.VISIBLE);
-            binding1.imgTopDropdown.setVisibility(View.GONE);
+        });
 
+        binding1.topLy.setOnClickListener(view -> {
+            if (binding1.layout1.getVisibility() == View.VISIBLE) {
+                // collapse
+                binding1.layout1.setVisibility(View.GONE);
+                binding1.layout2.setVisibility(View.GONE);
+                binding1.imgTopDropUp.setVisibility(View.GONE);
+                binding1.topDivider.setVisibility(View.GONE);
+                binding1.imgTopDropdown.setVisibility(View.VISIBLE);
+            } else {
+                // expand
+                binding1.imgTopDropdown.setVisibility(View.GONE);
+                binding1.layout1.setVisibility(View.VISIBLE);
+                binding1.layout2.setVisibility(View.VISIBLE);
+                binding1.imgTopDropUp.setVisibility(View.VISIBLE);
+                binding1.topDivider.setVisibility(View.VISIBLE);
+            }
         });
         binding1.imgTopDropUp.setOnClickListener(view -> {
             binding1.imgTopDropdown.setVisibility(View.GONE);
@@ -401,78 +426,49 @@ public class DeliveredChequeUploadFragmentNew3 extends Fragment {
                 int position = bankList.indexOf(binding1.etBankName.getText().toString());
 
                 bankName = bankList.get(position);
-                //  Toast.makeText(activity, bankName, Toast.LENGTH_SHORT).show();
-
-//                if (!TextUtils.isEmpty(binding1.etChequeNo.getText().toString()) && !TextUtils.isEmpty(binding1.etChequeAmount.getText().toString())) {
-//                    binding1.tvBrowse.setBackgroundResource(R.drawable.rounded_green_back);
-//                    binding1.tvBrowse.setClickable(true);
-//                    binding1.tvBrowse.setEnabled(true);
-//                } else {
-//                    binding1.tvBrowse.setBackgroundResource(R.drawable.gray_back);
-//                    binding1.tvBrowse.setClickable(false);
-//                    binding1.tvBrowse.setEnabled(false);
-//                }
-
                 binding1.tvBankName.setText(bankName);
-
             }
         });
 
         binding1.etChequeNo.addTextChangedListener(new TextWatcher() {
             @Override
-            public void beforeTextChanged(CharSequence charSequence, int i, int i1, int i2) {
-
-            }
+            public void beforeTextChanged(CharSequence charSequence, int i, int i1, int i2) { }
 
             @Override
             public void onTextChanged(CharSequence charSequence, int i, int i1, int i2) {
-
-//                if (!TextUtils.isEmpty(binding1.etBankName.getText().toString()) && !TextUtils.isEmpty(binding1.etChequeAmount.getText().toString()) && charSequence.length() > 0) {
-//                    binding1.tvBrowse.setBackgroundResource(R.drawable.rounded_green_back);
-//                    binding1.tvBrowse.setClickable(true);
-//                    binding1.tvBrowse.setEnabled(true);
-//                } else {
-//                    binding1.tvBrowse.setBackgroundResource(R.drawable.gray_back);
-//                    binding1.tvBrowse.setClickable(false);
-//                    binding1.tvBrowse.setEnabled(false);
-//                }
-
                 binding1.tvchqNo.setText(charSequence.toString());
-
             }
 
             @Override
-            public void afterTextChanged(Editable editable) {
-
-            }
+            public void afterTextChanged(Editable editable) { }
         });
 
         binding1.etChequeAmount.addTextChangedListener(new TextWatcher() {
             @Override
-            public void beforeTextChanged(CharSequence charSequence, int i, int i1, int i2) {
-
-            }
+            public void beforeTextChanged(CharSequence charSequence, int i, int i1, int i2) { }
 
             @Override
             public void onTextChanged(CharSequence charSequence, int i, int i1, int i2) {
-//                if (!TextUtils.isEmpty(binding1.etBankName.getText().toString()) && !TextUtils.isEmpty(binding1.etChequeNo.getText().toString()) && charSequence.length() > 0) {
-//                    binding1.tvBrowse.setBackgroundResource(R.drawable.rounded_green_back);
-//                    binding1.tvBrowse.setClickable(true);
-//                    binding1.tvBrowse.setEnabled(true);
-//                } else {
-//                    binding1.tvBrowse.setBackgroundResource(R.drawable.gray_back);
-//                    binding1.tvBrowse.setClickable(false);
-//                    binding1.tvBrowse.setEnabled(false);
-//                }
-
                 binding1.tvChqAmt.setText("₹" + charSequence.toString());
-
             }
 
             @Override
-            public void afterTextChanged(Editable editable) {
+            public void afterTextChanged(Editable editable) { }
+        });
 
-            }
+        binding1.etChequeDate.setOnClickListener(view -> {
+            Calendar calendar = Calendar.getInstance();
+            int year = calendar.get(Calendar.YEAR);
+            int month = calendar.get(Calendar.MONTH);
+            int day = calendar.get(Calendar.DAY_OF_MONTH);
+
+            DatePickerDialog datePickerDialog = new DatePickerDialog(context,
+                    (datePicker, selectedYear, selectedMonth, selectedDay) -> {
+                        String date = String.format("%02d/%02d/%04d", selectedDay, selectedMonth + 1, selectedYear);
+                        binding1.etChequeDate.setText(date);
+                        binding1.tvChqDate.setText(date);
+                    }, year, month, day);
+            datePickerDialog.show();
         });
 
         binding1.tvBrowse.setOnClickListener(v -> {
@@ -787,6 +783,7 @@ public class DeliveredChequeUploadFragmentNew3 extends Fragment {
                                     String chequeBankName = dataObject.getString("bank_name");
                                     String chequeNo = dataObject.getString("chq_no");
                                     String chequeAmount = dataObject.getString("chq_amt");
+                                    String chequeDate = dataObject.getString("date");
 
                                     plusClicked++;
 
@@ -834,12 +831,15 @@ public class DeliveredChequeUploadFragmentNew3 extends Fragment {
                                             binding2.etBankName.setText(chequeBankName);
                                             binding2.etChequeNo.setText(chequeNo);
                                             binding2.etChequeAmount.setText(chequeAmount);
+                                            binding2.etChequeDate.setText(chequeDate);
 
                                             binding2.tvBankName.setText(binding2.etBankName.getText().toString());
                                             binding2.tvchqNo.setText(binding2.etChequeNo.getText().toString());
                                             binding2.tvChqAmt.setText("₹" + binding2.etChequeAmount.getText().toString());
+                                            binding2.tvChqDate.setText(binding2.etChequeDate.getText().toString());
 
-                                            chequeDetailsList.add(new ChequeDetailsModel(binding2.etBankName, binding2.etChequeNo, binding2.etChequeAmount, chequeImg, fileName));
+                                            chequeDetailsList.add(new ChequeDetailsModel(binding2.etBankName, binding2.etChequeNo, binding2.etChequeAmount, binding2.etChequeDate, chequeImg, fileName,
+                                                    chequeBankName, chequeNo, chequeAmount, chequeDate));
 
                                         } else {
                                             binding2.tvUploadImage.setText(filReceiptImage.getName());
@@ -1151,20 +1151,29 @@ public class DeliveredChequeUploadFragmentNew3 extends Fragment {
             String bankName = model.getAutoBank().getText().toString();
             String chqNo = model.getEtChqNo().getText().toString();
             String chqAmt = model.getEtChqAmt().getText().toString();
+            String chqDate = model.getEtChqDate() != null ? model.getEtChqDate().getText().toString() : "";
             String fileName = model.getFileName();
             String image = model.getImgUrl();
 
             if (!(bankName.isEmpty() || chqNo.isEmpty() || chqAmt.isEmpty() || fileName.isEmpty() || image.isEmpty())) {
                 try {
+                    boolean isBankNameEdited = !bankName.equalsIgnoreCase(model.getOriginalBankName());
+                    boolean isChqNoEdited = !chqNo.equals(model.getOriginalChqNo());
+                    boolean isChqAmtEdited = !chqAmt.equals(model.getOriginalChqAmt());
+                    boolean isChqDateEdited = !chqDate.equals(model.getOriginalChqDate());
+
                     JSONObject chq_obj = new JSONObject();
                     chq_obj.put("bank_name", bankName);
                     chq_obj.put("chq_no", chqNo);
                     chq_obj.put("chq_amt", chqAmt);
+                    chq_obj.put("chq_date", chqDate);
                     chq_obj.put("image_name", fileName);
                     chq_obj.put("image", image);
+                    chq_obj.put("isBankNameEdited", isBankNameEdited);
+                    chq_obj.put("isChqNoEdited", isChqNoEdited);
+                    chq_obj.put("isChqAmtEdited", isChqAmtEdited);
+                    chq_obj.put("isChqDateEdited", isChqDateEdited);
                     imgJsonArray.put(chq_obj);
-                    String s = imgJsonArray.toString();
-                    //  Toast.makeText(activity, s, Toast.LENGTH_SHORT).show();
                 } catch (Exception e) {
                 }
             } else {

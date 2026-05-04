@@ -249,13 +249,14 @@ public class PickupTrackingFragment extends Fragment {
 
         binding.imgCall.setOnClickListener(v -> {
 
-            callLogApi();
-
-            Intent intent = new Intent(Intent.ACTION_DIAL);
-            intent.setData(Uri.parse("tel:" + mobile));
-            startActivity(intent);
-
             isCallingToCustomer = "1";
+
+//            callLogApi();
+//            Intent intent = new Intent(Intent.ACTION_DIAL);
+//            intent.setData(Uri.parse("tel:" + mobile));
+//            startActivity(intent);
+
+            callCustomer();
 
         });
 
