@@ -432,28 +432,22 @@ public class LeadListAdapter extends RecyclerView.Adapter<LeadListAdapter.MyView
             recyclerViewItemClicked.onItemClicked("cancelRequest", leadId, "", "", "", "", new ArrayList<>(), reschedule, String.valueOf(isCallingToCustomer), "");
         });
 
-//        holder.binding.imgCall.setOnClickListener(v -> {
-//            isCallingToCustomer.set("1");
-//
+        holder.binding.imgCall.setOnClickListener(v -> {
+            isCallingToCustomer.set("1");
+
 //            if (LeadListFragment.source.equalsIgnoreCase("IDFC")) {
 //                callCustomer(leadId);
 //            } else {
+//                callLogApi(leadId);
 //                Intent intent = new Intent(Intent.ACTION_DIAL);
 //                intent.setData(Uri.parse("tel:" + mobile));
 //                context.startActivity(intent);
 //            }
-//
-//        });
 
-        holder.binding.imgCall.setOnClickListener(v -> {
-            isCallingToCustomer.set("1");
-
-//            Intent intent = new Intent(Intent.ACTION_DIAL);
-//            intent.setData(Uri.parse("tel:" + mobile));
-//            context.startActivity(intent);
-//            callLogApi(leadId);
-
-            callCustomer(leadId);
+            callLogApi(leadId);
+            Intent intent = new Intent(Intent.ACTION_DIAL);
+            intent.setData(Uri.parse("tel:" + mobile));
+            context.startActivity(intent);
 
         });
 

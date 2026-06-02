@@ -234,29 +234,22 @@ public class PickupTrackingFragment extends Fragment {
 
         });
 
-//        binding.imgCall.setOnClickListener(v -> {
-//            isCallingToCustomer = "1";
-//
+        binding.imgCall.setOnClickListener(v -> {
+            isCallingToCustomer = "1";
+
 //            if (LeadListFragment.source.equalsIgnoreCase("IDFC")) {
 //                callCustomer();
 //            } else {
+//                callLogApi();
 //                Intent intent = new Intent(Intent.ACTION_DIAL);
 //                intent.setData(Uri.parse("tel:" + mobile));
 //                startActivity(intent);
 //            }
-//
-//        });
 
-        binding.imgCall.setOnClickListener(v -> {
-
-            isCallingToCustomer = "1";
-
-//            callLogApi();
-//            Intent intent = new Intent(Intent.ACTION_DIAL);
-//            intent.setData(Uri.parse("tel:" + mobile));
-//            startActivity(intent);
-
-            callCustomer();
+            callLogApi();
+            Intent intent = new Intent(Intent.ACTION_DIAL);
+            intent.setData(Uri.parse("tel:" + mobile));
+            startActivity(intent);
 
         });
 

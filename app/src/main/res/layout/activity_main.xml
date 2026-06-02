@@ -19,7 +19,7 @@
         android:textSize="@dimen/_16sp"
         android:fontFamily="@font/montserrat_semibold"
         android:textColor="@color/sky_blue"
-        android:visibility="gone"
+        android:visibility="invisible"
         tools:visibility="visible"/>
 
     <TextView
@@ -33,7 +33,7 @@
         android:textSize="@dimen/_16sp"
         android:fontFamily="@font/montserrat_semibold"
         android:textColor="@color/sky_blue"
-        android:visibility="gone"
+        android:visibility="visible"
         tools:visibility="visible"/>
 
     <TextView
@@ -47,7 +47,7 @@
         android:textSize="@dimen/_16sp"
         android:fontFamily="@font/montserrat_semibold"
         android:textColor="@color/sky_blue"
-        android:visibility="invisible"
+        android:visibility="visible"
         tools:visibility="visible"/>
 
     <TextView
@@ -61,7 +61,7 @@
         android:textSize="@dimen/_16sp"
         android:fontFamily="@font/montserrat_semibold"
         android:textColor="@color/sky_blue"
-        android:visibility="invisible"
+        android:visibility="visible"
         tools:visibility="visible"/>
 
     <TextView

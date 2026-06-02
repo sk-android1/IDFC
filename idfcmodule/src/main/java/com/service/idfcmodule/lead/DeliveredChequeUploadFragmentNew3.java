@@ -1155,7 +1155,7 @@ public class DeliveredChequeUploadFragmentNew3 extends Fragment {
             String fileName = model.getFileName();
             String image = model.getImgUrl();
 
-            if (!(bankName.isEmpty() || chqNo.isEmpty() || chqAmt.isEmpty() || fileName.isEmpty() || image.isEmpty())) {
+            if (!(bankName.isEmpty() || chqNo.isEmpty() || chqAmt.isEmpty() || chqDate.isEmpty() || fileName.isEmpty() || image.isEmpty())) {
                 try {
                     boolean isBankNameEdited = !bankName.equalsIgnoreCase(model.getOriginalBankName());
                     boolean isChqNoEdited = !chqNo.equals(model.getOriginalChqNo());
